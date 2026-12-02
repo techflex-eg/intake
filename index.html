@@ -398,15 +398,47 @@ body.chatopen { overflow: hidden; }
 .pkbar .btn { width: 100%; min-height: 54px; font-size: 17px; background: #1e8e5a; border-color: #1e8e5a; color: #fff; }
 .pkbar .btn[disabled] { opacity: .45; }
 .pkbar .link { align-self: center; }
+/* v100: four tabs in the header, the hour of a postponed call, the academy */
+#tabs button { font-size: 14px; padding: 0 4px; line-height: 1.2; }
+.pptime { margin: 12px 0 0; }
+.pptime label { margin: 0 0 6px; }
+.pprow { display: flex; gap: 8px; align-items: stretch; }
+.pprow input[type=time] { flex: 1; min-width: 0; font: inherit; color: var(--ink); background: var(--bg); border: 2px solid var(--line); border-radius: 10px; padding: 8px 12px; min-height: 48px; text-align: center; }
+.pprow input[type=time]:focus { outline: none; border-color: var(--brand); }
+.pprow .btn { min-height: 48px; padding: 0 16px; }
+.ppbad { margin: 8px 0 0; color: var(--bad); font-weight: 700; font-size: 14px; }
+.ppfix { margin-top: 8px; width: 100%; }
+#acname { margin: 4px 2px 10px; }
+.acs { margin: 18px 2px 8px; font-size: 15px; font-weight: 800; color: var(--muted); }
+.acrow { display: flex; gap: 12px; align-items: center; width: 100%; padding: 8px; margin-bottom: 8px; text-align: start; font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+.accov { position: relative; flex: none; width: 128px; aspect-ratio: 16 / 9; border-radius: 9px; overflow: hidden; background: #0b1220; }
+.accov img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.acplay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.acplay i { width: 30px; height: 30px; border-radius: 50%; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; }
+.acplay i::after { content: ''; border-style: solid; border-width: 6px 0 6px 10px; border-color: transparent transparent transparent #fff; margin-left: 2px; }
+.acmeta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.acname { font-weight: 700; font-size: 15px; line-height: 1.35; }
+.acdur { color: var(--muted); font-size: 13px; }
+.acdone { color: var(--good); font-weight: 800; }
+.acbox { position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 55; background: rgba(0,0,0,.94); display: flex; align-items: center; justify-content: center; }
+.acplayer { position: relative; width: min(100vw, 177.78vh); aspect-ratio: 16 / 9; background: #000; }
+.acplayer.fake { position: fixed; left: 0; right: 0; top: 0; bottom: 0; width: 100vw; height: 100vh; height: 100dvh; aspect-ratio: auto; z-index: 56; }
+.acplayer video { width: 100%; height: 100%; display: block; background: #000; }
+.acmark { position: absolute; left: 0; right: 0; top: 0; bottom: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+.acmark span { position: absolute; color: rgba(255,255,255,.16); font-weight: 700; white-space: nowrap; transform: rotate(-24deg); user-select: none; -webkit-user-select: none; }
+.acbtn { position: absolute; top: 10px; z-index: 2; width: 40px; height: 40px; border: 0; border-radius: 8px; background: rgba(15,23,42,.7); color: #fff; font-size: 20px; cursor: pointer; }
+.acclose { right: 10px; }
+.acfull { left: 10px; }
+.acerr { position: absolute; left: 12px; right: 12px; bottom: 56px; z-index: 2; margin: 0; padding: 8px 12px; border-radius: 10px; background: rgba(0,0,0,.75); color: #ffd0d0; font-weight: 700; font-size: 14px; text-align: center; }
 </style>
 </head>
 <body>
 <header>
   <div class="hrow">
-    <div><h1 class="office" id="office"></h1><div class="who"><span id="hello" hidden></span><span id="ver">v99</span></div></div>
+    <div><h1 class="office" id="office"></h1><div class="who"><span id="hello" hidden></span><span id="ver">v100</span></div></div>
     <div class="hbtns"><button type="button" class="hb" id="lang" aria-label="Language"></button><button type="button" class="hb" id="theme" aria-label="Day or night"></button><button type="button" class="hb" id="out" hidden>Sign out</button></div>
   </div>
-    <div id="tabs" hidden><button type="button" id="tabL" class="on">Leads</button><button type="button" id="tabD">New driver</button><button type="button" id="tabW">My wallet</button></div>
+    <div id="tabs" hidden><button type="button" id="tabL" class="on">Leads</button><button type="button" id="tabD">New driver</button><button type="button" id="tabW">My wallet</button><button type="button" id="tabA">Academy</button></div>
   <div id="steps"><i></i><i></i><i></i></div>
 </header>
 
@@ -548,6 +580,11 @@ body.chatopen { overflow: hidden; }
       <div id="wlistd"></div>
       <p class="note" id="wempty" hidden style="text-align:center">Nothing here yet.</p>
     </div>
+    <div id="lacad" hidden>
+      <h2 id="acname" data-raw="1"></h2>
+      <p class="note err" id="acerr"></p>
+      <div id="aclist"></div>
+    </div>
     <div id="lwho" hidden>
       <h2>Who are these photos for?</h2>
       <div class="thumbs2" id="wthumbs"></div>
@@ -595,6 +632,15 @@ body.chatopen { overflow: hidden; }
   </div>
 </div>
 <div class="imgv" id="imgv" hidden><button class="imgx" id="imgx" type="button" aria-label="Close">&times;</button><img id="imgbig" alt=""></div>
+<div class="acbox" id="acbox" hidden role="dialog" aria-modal="true">
+  <div class="acplayer" id="acplayer">
+    <video id="acvideo" controls playsinline disablepictureinpicture disableremoteplayback controlslist="nodownload nofullscreen noremoteplayback" x-webkit-airplay="deny"></video>
+    <div class="acmark" id="acmark" data-raw="1" aria-hidden="true"></div>
+    <button class="acbtn acclose" id="acclose" type="button" aria-label="Close">&#10005;</button>
+    <button class="acbtn acfull" id="acfull" type="button" aria-label="Full screen">&#x26F6;</button>
+    <p class="acerr" id="acperr" hidden></p>
+  </div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="config.js"></script>
@@ -640,6 +686,19 @@ body.chatopen { overflow: hidden; }
   // The checks of the page work on the English texts: only the place where a text is shown calls T().
   var LANG = String(store('intakeLang') || CFG.lang || 'ar') === 'en' ? 'en' : 'ar';
   var AR = {
+    'Academy': '\u0627\u0644\u0623\u0643\u0627\u062f\u064a\u0645\u064a\u0629',
+    'Call center academy': '\u0623\u0643\u0627\u062f\u064a\u0645\u064a\u0629 \u0627\u0644\u0643\u0648\u0644 \u0633\u0646\u062a\u0631',
+    'The academy list could not load. Check the internet and try again.': '\u0642\u0627\u064a\u0645\u0629 \u0627\u0644\u0623\u0643\u0627\u062f\u064a\u0645\u064a\u0629 \u0645\u0627\u0641\u062a\u062d\u062a\u0634. \u0627\u062a\u0623\u0643\u062f\u064a \u0645\u0646 \u0627\u0644\u0646\u062a \u0648\u062c\u0631\u0651\u0628\u064a \u062a\u0627\u0646\u064a.',
+    'The academy is not set up yet.': '\u0627\u0644\u0623\u0643\u0627\u062f\u064a\u0645\u064a\u0629 \u0644\u0633\u0647 \u0645\u062a\u062c\u0647\u0632\u062a\u0634. \u0643\u0644\u0645\u064a \u0627\u0644\u0645\u062f\u064a\u0631.',
+    'The video could not play. Try again.': '\u0627\u0644\u0641\u064a\u062f\u064a\u0648 \u0645\u0627\u0634\u062a\u063a\u0644\u0634. \u062c\u0631\u0651\u0628\u064a \u062a\u0627\u0646\u064a.',
+    'The video cannot play on this phone.': '\u0627\u0644\u0641\u064a\u062f\u064a\u0648 \u0645\u0634 \u0628\u064a\u0634\u062a\u063a\u0644 \u0639\u0644\u0649 \u0627\u0644\u062a\u0644\u064a\u0641\u0648\u0646 \u062f\u0647.',
+    'Full screen': '\u0645\u0644\u0621 \u0627\u0644\u0634\u0627\u0634\u0629',
+    'What time? (optional)': '\u0627\u0644\u0633\u0627\u0639\u0629 \u0643\u0627\u0645\u061f (\u0627\u062e\u062a\u064a\u0627\u0631\u064a)',
+    'Clear': '\u0645\u0633\u062d',
+    'This hour has passed today': '\u0627\u0644\u0633\u0627\u0639\u0629 \u062f\u064a \u0639\u062f\u0651\u062a \u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0647',
+    'This hour has passed today.': '\u0627\u0644\u0633\u0627\u0639\u0629 \u062f\u064a \u0639\u062f\u0651\u062a \u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0647',
+    'Did you mean {t}?': '\u062a\u0642\u0635\u062f\u064a {t}\u061f',
+    'Bad time.': '\u0627\u0644\u0633\u0627\u0639\u0629 \u0645\u0634 \u0645\u0638\u0628\u0648\u0637\u0629.',
     'Chat': '\u0627\u0644\u0634\u0627\u062a',
     'Send and save': '\u0627\u0628\u0639\u062a\u064a \u0648\u0627\u062d\u0641\u0638\u064a',
     'Ready message sent': '\u0627\u062a\u0628\u0639\u062a\u062a \u0631\u0633\u0627\u0644\u0629 \u062c\u0627\u0647\u0632\u0629',
@@ -2241,13 +2300,15 @@ body.chatopen { overflow: hidden; }
     }
   }
   function paintTabs() {
-    var w = TAB === 'leads' && L.pane === 'wallet';
-    $('tabL').className = TAB === 'leads' && !w ? 'on' : '';
+    var w = TAB === 'leads' && L.pane === 'wallet', a = TAB === 'leads' && L.pane === 'academy';
+    $('tabL').className = TAB === 'leads' && !w && !a ? 'on' : '';
     $('tabW').className = w ? 'on' : '';
+    $('tabA').className = a ? 'on' : '';
     $('tabD').className = TAB === 'driver' ? 'on' : '';
   }
-  $('tabL').onclick = function () { var was = L.pane; L.pane = ''; if (TAB !== 'leads') setTab('leads'); else if (was === 'wallet') { paintTabs(); leadsEnter(); } };
-  $('tabW').onclick = function () { var was = L.pane; L.pane = 'wallet'; if (TAB !== 'leads') setTab('leads'); else if (was !== 'wallet') { paintTabs(); leadsEnter(); } };
+  $('tabL').onclick = function () { var was = L.pane; L.pane = ''; if (TAB !== 'leads') setTab('leads'); else if (was) { paintTabs(); leadsEnter(); } };
+  $('tabW').onclick = function () { var was = L.pane; L.pane = 'wallet'; L.wantLead = ''; if (TAB !== 'leads') setTab('leads'); else if (was !== 'wallet') { paintTabs(); leadsEnter(); } };
+  $('tabA').onclick = function () { var was = L.pane; L.pane = 'academy'; L.wantLead = ''; if (TAB !== 'leads') setTab('leads'); else if (was !== 'academy') { paintTabs(); leadsEnter(); } };      // v100: the academy
   $('tabD').onclick = function () { if (TAB !== 'driver') setTab('driver'); };
 
   // ---- the wallet ----
@@ -2362,6 +2423,7 @@ body.chatopen { overflow: hidden; }
     });
   };
   function leadsLogout() {
+    acClose(); L.wantLead = ''; L.pane = '';
     L.pin = ''; L.agent = ''; L.tabs = {}; L.counts = {}; L.dueN = {}; L.cards = {}; L.open = {}; L.called = {}; L.waTries = {}; L.pending = null; L.pendingRes = null; L.pendingChat = null; L.loaded = false; L.tabSet = false; L.tab = ''; L.duty = true; L.epoch++; L.push = -1; L.synced = false; L.waOn = false;
     chatReset();
     $('llist').innerHTML = '';
@@ -2376,13 +2438,14 @@ body.chatopen { overflow: hidden; }
 
   // ---- what shows in the Leads tab ----
   function leadsPane(name) {
-    ['lgate', 'lmain', 'lwho', 'lwal'].forEach(function (x) { $(x).hidden = x !== name; });
+    ['lgate', 'lmain', 'lwho', 'lwal', 'lacad'].forEach(function (x) { $(x).hidden = x !== name; });
     window.scrollTo(0, 0);
   }
   function leadsEnter() {
     if (!L.pin) { leadsPane('lgate'); return; }
     if (L.wantWho) { openWho(); return; }
     if (L.pane === 'wallet') { leadsPane('lwal'); walletRefresh(); return; }
+    if (L.pane === 'academy') { leadsPane('lacad'); acEnter(); return; }
     leadsPane('lmain');
     notifyInit();
     leadsRefresh();
@@ -2454,6 +2517,7 @@ body.chatopen { overflow: hidden; }
       takeList(j);
       renderLeads();
       pushSync();
+      if (L.wantLead) openWanted();      // v100: a tap on the notification of a postponed call
       if (L.resume) { var rp = L.resume; L.resume = null; settleCall(rp, rp.back); }      // the phone closed the app during the call: it is judged now, from the moment the app was hidden to the moment it opened again
     }).catch(function (err) {
       L.busyList = false;
@@ -2488,6 +2552,70 @@ body.chatopen { overflow: hidden; }
     var d = new Date(), pad = function (n) { return ('0' + n).slice(-2); };
     var td = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
     return s.slice(0, 10) === td ? s.slice(11, 16) : s.slice(8, 10) + '/' + s.slice(5, 7) + ' ' + s.slice(11, 16);
+  }
+  // ---- v100: the day and the hour of a postponed call, in the words of the girls ----
+  function two(n) { return ('0' + n).slice(-2); }
+  var PP_DAYS = ['today', 'tomorrow', 'nextweek'];
+  var PP_DAY_AR = { today: '\u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0647', tomorrow: '\u0628\u0643\u0631\u0629', nextweek: '\u0627\u0644\u0623\u0633\u0628\u0648\u0639 \u0627\u0644\u062c\u0627\u064a', '2days': '\u0628\u0639\u062f \u0628\u0643\u0631\u0629' };
+  var PP_DAY_EN = { today: 'Today', tomorrow: 'Tomorrow', nextweek: 'Next week', '2days': 'In 2 days' };
+  function ppDayLabel(v) { return (LANG === 'ar' ? PP_DAY_AR : PP_DAY_EN)[v] || ''; }
+  var WEEK_AR = ['\u0627\u0644\u0623\u062d\u062f', '\u0627\u0644\u0627\u062a\u0646\u064a\u0646', '\u0627\u0644\u062a\u0644\u0627\u062a', '\u0627\u0644\u0623\u0631\u0628\u0639', '\u0627\u0644\u062e\u0645\u064a\u0633', '\u0627\u0644\u062c\u0645\u0639\u0629', '\u0627\u0644\u0633\u0628\u062a'];
+  // The hour as an Egyptian says it: the morning is 5 to 11, noon 12 to 2, the afternoon 3 to 5, sunset 6 to 7, the night 8 to 3 in the morning, and 4 is the dawn.
+  function egPeriod(h) {
+    h = ((+h || 0) % 24 + 24) % 24;
+    if (h >= 5 && h <= 11) return '\u0627\u0644\u0635\u0628\u062d';
+    if (h >= 12 && h <= 14) return '\u0627\u0644\u0636\u0647\u0631';
+    if (h >= 15 && h <= 17) return '\u0627\u0644\u0639\u0635\u0631';
+    if (h >= 18 && h <= 19) return '\u0627\u0644\u0645\u063a\u0631\u0628';
+    if (h === 4) return '\u0627\u0644\u0641\u062c\u0631';
+    return '\u0628\u0627\u0644\u0644\u064a\u0644';
+  }
+  // 21:00 -> '9 \u0628\u0627\u0644\u0644\u064a\u0644', 21:15 -> '9 \u0648\u0631\u0628\u0639 \u0628\u0627\u0644\u0644\u064a\u0644', 21:30 -> '9 \u0648\u0646\u0635 \u0628\u0627\u0644\u0644\u064a\u0644', 21:45 -> '10 \u0625\u0644\u0627 \u0631\u0628\u0639 \u0628\u0627\u0644\u0644\u064a\u0644', 21:10 -> '9:10 \u0628\u0627\u0644\u0644\u064a\u0644'
+  function egTime(h, m) {
+    h = ((+h || 0) % 24 + 24) % 24; m = +m || 0;
+    var shown = m === 45 ? (h + 1) % 24 : h;                      // 'a quarter to 10' is said with the hour that comes
+    var n = shown % 12 || 12, t;
+    if (m === 0) t = String(n);
+    else if (m === 15) t = n + ' \u0648\u0631\u0628\u0639';
+    else if (m === 30) t = n + ' \u0648\u0646\u0635';
+    else if (m === 45) t = n + ' \u0625\u0644\u0627 \u0631\u0628\u0639';
+    else t = n + ':' + two(m);
+    return t + ' ' + egPeriod(shown);
+  }
+  function time12(h, m) { return ((+h || 0) % 12 || 12) + ':' + two(+m || 0) + ' ' + ((+h || 0) % 24 < 12 ? 'AM' : 'PM'); }
+  function ymd(add) { var d = new Date(); d.setDate(d.getDate() + add); return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()); }
+  // 'yyyy-MM-dd' or 'yyyy-MM-dd HH:mm:ss' -> '\u0628\u0643\u0631\u0629 9 \u0628\u0627\u0644\u0644\u064a\u0644', '\u0627\u0644\u0623\u062d\u062f 13/12 \u00b7 9 \u0628\u0627\u0644\u0644\u064a\u0644', or only the day when there is no hour
+  function ppWhen(s) {
+    s = String(s || '');
+    if (!/^\d{4}-\d{2}-\d{2}/.test(s)) return '';
+    var d = s.slice(0, 10), out, dated = false;
+    if (d === ymd(0)) out = ppDayLabel('today');
+    else if (d === ymd(1)) out = ppDayLabel('tomorrow');
+    else {
+      var wd = new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)).getDay();
+      out = (LANG === 'ar' ? WEEK_AR[wd] : DAY[wd]) + ' ' + d.slice(8, 10) + '/' + d.slice(5, 7);
+      dated = true;
+    }
+    if (s.length >= 16) {
+      var h = +s.slice(11, 13), m = +s.slice(14, 16);
+      out += (dated ? ' \u00b7 ' : ' ') + (LANG === 'ar' ? egTime(h, m) : time12(h, m));
+    }
+    return out;
+  }
+  // The WhatsApp text of a postponed call: the day, and the hour when she gave one (she may change the text)
+  function ppMessage(ld, postpone, tm) {
+    var m = /^(\d{1,2}):(\d{2})$/.exec(String(tm || ''));
+    var tpl = '\u062a\u0645\u0627\u0645 \u064a\u0627 {name}\u060c \u0647\u0646\u0643\u0644\u0645\u0643 ' + (PP_DAY_AR[postpone] || PP_DAY_AR.tomorrow) + (m ? ' \u0627\u0644\u0633\u0627\u0639\u0629 ' + egTime(+m[1], +m[2]) : '') + '. \u0644\u0648 \u062d\u0627\u0628\u0628 \u062a\u063a\u064a\u0651\u0631 \u0627\u0644\u0645\u064a\u0639\u0627\u062f \u0627\u0628\u0639\u062a\u0644\u0646\u0627 \u0647\u0646\u0627.';
+    return fillMsg(tpl, ld);
+  }
+  // Today and an hour that passed: the save is refused. When the same hour in the evening has not come yet, it is offered ('did you mean 9 at night?').
+  function ppProblem(postpone, tm) {
+    var m = /^(\d{1,2}):(\d{2})$/.exec(String(tm || ''));
+    if (postpone !== 'today' || !m) return null;
+    var h = +m[1], mi = +m[2], d = new Date(), now = d.getHours() * 60 + d.getMinutes();
+    if (h * 60 + mi > now) return null;
+    if (h < 12 && (h + 12) * 60 + mi > now) return { alt: two(h + 12) + ':' + two(mi), altText: egTime(h + 12, mi) };
+    return { alt: '', altText: '' };
   }
   function hourText(h) { h = (+h || 0) % 24; return T(h < 12 ? '{h} AM' : '{h} PM', { h: String(h % 12 || 12) }); }
   function waitText(m) {
@@ -2793,8 +2921,19 @@ body.chatopen { overflow: hidden; }
     var dbs = DEST.map(function (d) { var b = el('button', 'dbtn', d[2]); b.type = 'button'; b.dataset.k = d[0]; b.style.setProperty('--c', d[3]); dest.appendChild(b); return b; });
     res.appendChild(dest);
     var pp = el('div', 'seg'); pp.hidden = true;
-    var pk = [['tomorrow', 'Tomorrow'], ['2days', 'In 2 days'], ['nextweek', 'Next week']].map(function (x) { var b = el('button', '', x[1]); b.type = 'button'; b.dataset.v = x[0]; pp.appendChild(b); return b; });
+    var pk = PP_DAYS.map(function (x) { var b = el('button', '', ppDayLabel(x)); b.type = 'button'; b.dataset.v = x; b.setAttribute('data-raw', '1'); pp.appendChild(b); return b; });
     res.appendChild(pp);
+    // v100: the hour of the call (optional): the time picker of the phone, and a button that clears it
+    var tr = el('div', 'pptime'); tr.hidden = true;
+    tr.appendChild(el('label', '', 'What time? (optional)'));
+    var trow = el('div', 'pprow');
+    var tin = el('input'); tin.type = 'time'; tin.step = '60'; tin.dir = 'ltr';
+    var tclr = el('button', 'btn', 'Clear'); tclr.type = 'button'; tclr.disabled = true;
+    trow.appendChild(tin); trow.appendChild(tclr);
+    tr.appendChild(trow);
+    var tbad = el('p', 'ppbad'); tbad.hidden = true; tr.appendChild(tbad);
+    var tfix = el('button', 'btn ppfix', ''); tfix.type = 'button'; tfix.hidden = true; tr.appendChild(tfix);
+    res.appendChild(tr);
     var ms2 = el('div', 'msgstep'); ms2.hidden = true;
     var lab3 = el('div', 'lab'); lab3.appendChild(el('span', '', 'WhatsApp message to the driver'));
     ms2.appendChild(lab3);
@@ -2808,7 +2947,7 @@ body.chatopen { overflow: hidden; }
     res.appendChild(pf);
     c.appendChild(res);
     c.appendChild(chat);
-    c.r = { waT: bwt, dot: bwd, note: ta3, micStop: micStop, chAd: chAd, chCalls: chCalls, chWa: chWa, chCode: chCode, chAct: chAct, chat: chat, ta2: ta2, csend: csend, cer: cer, hist: hb, tl: tl, ms2: ms2, send: bsend, name: nm, badge: nw, time: tm, phone: ph, msg: ms, sum: sm, sumText: smt, next: nx, pics: pc, call: bc, wa: bw, add: ba, hint: hint, res: res, ta: ta, post: pp, dest: dest, err: er, btns: dbs.concat(pk).concat([bsend]), lead: ld };
+    c.r = { waT: bwt, dot: bwd, note: ta3, micStop: micStop, chAd: chAd, chCalls: chCalls, chWa: chWa, chCode: chCode, chAct: chAct, chat: chat, ta2: ta2, csend: csend, cer: cer, hist: hb, tl: tl, ms2: ms2, send: bsend, name: nm, badge: nw, time: tm, phone: ph, msg: ms, sum: sm, sumText: smt, next: nx, pics: pc, call: bc, wa: bw, add: ba, hint: hint, res: res, ta: ta, post: pp, dest: dest, err: er, btns: dbs.concat(pk).concat([bsend, tin, tclr, tfix]), lead: ld };
     top.onclick = function () {
       var id = c.dataset.id;
       if (!isCalled(c)) { showHint(c, T('Call first, then write the result.')); return; }      // the result panel opens only after a real call
@@ -2849,21 +2988,40 @@ body.chatopen { overflow: hidden; }
     ba.onclick = function () { addDriver(c.r.lead, c); };
     // where the card goes: the button is the tab. The ready WhatsApp text of that result is shown (she may change it).
     function statusOf(k) { return k === 'closed' ? (c.r.lead.tab === 'send' ? 'Not Sending' : 'Not Interested') : DEST.filter(function (d) { return d[0] === k; })[0][1]; }
+    // v100: today + an hour that passed is refused (and the same hour in the evening is offered when it has not come yet)
+    function ppCheck() {
+      var p = c.pick, pr = (p && p.k === 'later') ? ppProblem(p.postpone, p.ptime) : null;
+      tbad.hidden = !pr;
+      tbad.textContent = pr ? T('This hour has passed today') : '';
+      tfix.hidden = !(pr && pr.alt);
+      tfix.textContent = pr && pr.alt ? T('Did you mean {t}?', { t: pr.altText }) : '';
+      c.fixAlt = pr && pr.alt ? pr.alt : '';
+      tclr.disabled = !tin.value;
+      return !pr;
+    }
+    c.ppCheck = ppCheck;
     function pick(k, postpone) {
       var status = statusOf(k);
-      c.pick = { k: k, status: status, postpone: postpone || '' };
+      c.pick = { k: k, status: status, postpone: postpone || '', ptime: k === 'later' ? tin.value : '' };
       dbs.forEach(function (b) { b.classList.toggle('on', b.dataset.k === k); });
       pp.hidden = k !== 'later';
+      tr.hidden = k !== 'later';
       pk.forEach(function (b) { b.classList.toggle('on', k === 'later' && b.dataset.v === c.pick.postpone); });
-      var def = fillMsg((L.wa || {})[status], c.r.lead);
+      var def = k === 'later' ? ppMessage(c.r.lead, c.pick.postpone, c.pick.ptime) : fillMsg((L.wa || {})[status], c.r.lead);
       if (!ta.value.trim() || ta.value === c.defText) { ta.value = def; }       // her own text is kept when she changes her mind about the destination
       c.defText = def;
       ms2.hidden = false;
       pf.textContent = T('After saving, the card goes to the "{tab}" tab by itself.', { tab: T(TILE[k][0]) });
       pf.hidden = false;
       r2().err.textContent = '';
+      ppCheck();
     }
     function r2() { return c.r; }
+    function laterAgain() { pick('later', (c.pick && c.pick.postpone) || 'tomorrow'); }
+    tin.oninput = laterAgain;
+    tin.onchange = laterAgain;
+    tclr.onclick = function () { tin.value = ''; laterAgain(); };
+    tfix.onclick = function () { if (c.fixAlt) { tin.value = c.fixAlt; laterAgain(); } };
     dbs.forEach(function (b) { b.onclick = function () { pick(b.dataset.k, b.dataset.k === 'later' ? ((c.pick && c.pick.postpone) || 'tomorrow') : ''); }; });
     pk.forEach(function (b) { b.onclick = function () { pick('later', b.dataset.v); }; });
     bsend.onclick = function () {
@@ -2871,11 +3029,12 @@ body.chatopen { overflow: hidden; }
       r2().err.textContent = '';
       if (note.length < MIN_NOTE) { r2().err.textContent = T('Write what happened in the call first.'); try { ta3.focus(); } catch (e) { } return; }
       if (!c.pick) { r2().err.textContent = T('Choose where the card goes.'); return; }
+      if (c.pick.k === 'later' && !ppCheck()) { r2().err.textContent = T('This hour has passed today'); return; }      // v100: nothing is saved and nothing is sent
       var text = ta.value.trim();
       if (!text) { r2().err.textContent = T('Write the message.'); return; }
       micStop();
-      if (L.waOn) { sendResult(c, c.pick.status, c.pick.postpone, text, 0, false, note, c.pick.k, true); return; }      // v90: the server sends it from the office number
-      L.pendingRes = { id: c.dataset.id, t: Date.now(), status: c.pick.status, postpone: c.pick.postpone, text: text, note: note, k: c.pick.k };
+      if (L.waOn) { sendResult(c, c.pick.status, c.pick.postpone, text, 0, false, note, c.pick.k, true, c.pick.ptime); return; }      // v90: the server sends it from the office number
+      L.pendingRes = { id: c.dataset.id, t: Date.now(), status: c.pick.status, postpone: c.pick.postpone, ptime: c.pick.ptime, text: text, note: note, k: c.pick.k };
       S.chat(cleanPhone(c.r.lead.phone), text);
     };
     return c;
@@ -2895,7 +3054,8 @@ body.chatopen { overflow: hidden; }
       t = ld.due ? T('Try again now') + ' \u00b7 ' + tries : T('next call {t}', { t: fmtWhen(ld.next) }) + ' \u00b7 ' + tries;
       cls = ld.due ? 'n-hot' : 'n-wait';
     } else if (tab === 'later') {
-      t = ld.due ? T('Call him back now') : T('next call {t}', { t: fmtWhen(ld.next) });
+      var pw = ppWhen(ld.next);      // v100: the day and the hour on the card
+      t = ld.due ? T('Call him back now') + (pw ? ' \u00b7 ' + pw : '') : T('next call {t}', { t: pw || fmtWhen(ld.next) });
       cls = ld.due ? 'n-hot' : 'n-wait';
     } else if (tab === 'done') {
       var pre = T('Registered') + (ld.code ? ' \u00b7 ' + ld.code : ''), word = ld.onb ? onbT(ld.onb) : (ld.active ? T('Active') : '');
@@ -2970,7 +3130,7 @@ body.chatopen { overflow: hidden; }
   }
 
   // ---- a result of a call ----
-  function sendResult(c, status, postpone, text, away, second, note, dest, api) {
+  function sendResult(c, status, postpone, text, away, second, note, dest, api, ptime) {
     var r = c.r, lead = r.lead;
     if (c.sending) return;
     c.sending = true;
@@ -2979,13 +3139,14 @@ body.chatopen { overflow: hidden; }
     var body = { action: 'update', pin: L.pin, id: lead.id, status: status, message: text, waAwayMs: away, note: note };
     if (second) body.second = true;
     if (api) body.api = true;
-    if (status === 'Postponed') body.postpone = postpone || 'tomorrow';
+    if (status === 'Postponed') { body.postpone = postpone || 'tomorrow'; if (ptime) body.ptime = String(ptime); }      // v100: the hour (optional)
     lapi(body).then(function (j) {
       if (api && j.fallback) {                             // the chat could not send it and nothing was saved: the WhatsApp of the girl is used, as in v89
         c.sending = false;
         r.btns.forEach(function (b) { b.disabled = false; });
+        if (c.ppCheck) c.ppCheck();
         r.err.textContent = T('The chat could not send it. WhatsApp opens: send the message from your phone.');
-        L.pendingRes = { id: String(lead.id), t: Date.now(), status: status, postpone: postpone, text: text, note: note, k: dest };
+        L.pendingRes = { id: String(lead.id), t: Date.now(), status: status, postpone: postpone, ptime: ptime, text: text, note: note, k: dest };
         S.chat(cleanPhone(lead.phone), text);
         return;
       }
@@ -3009,6 +3170,7 @@ body.chatopen { overflow: hidden; }
     }).catch(function (err) {
       c.sending = false;
       r.btns.forEach(function (b) { b.disabled = false; });
+      if (c.ppCheck) c.ppCheck();
       if (err.bad && /code|pin/i.test(err.message)) { leadsLogout(); say('lgerr', T('Wrong code')); return; }
       r.err.textContent = TS(err.message);
     });
@@ -3106,7 +3268,7 @@ body.chatopen { overflow: hidden; }
       var q = L.pendingRes, qid = String(q.id), qaway = Date.now() - q.t, qc = L.cards[qid];
       L.pendingRes = null;
       if (qc) {
-        if (qaway >= WA_MIN_MS || (L.waTries[qid] || 0) >= 1) { L.waTries[qid] = 0; sendResult(qc, q.status, q.postpone, q.text, qaway, qaway < WA_MIN_MS, q.note, q.k); }
+        if (qaway >= WA_MIN_MS || (L.waTries[qid] || 0) >= 1) { L.waTries[qid] = 0; sendResult(qc, q.status, q.postpone, q.text, qaway, qaway < WA_MIN_MS, q.note, q.k, false, q.ptime); }
         else { L.waTries[qid] = (L.waTries[qid] || 0) + 1; qc.r.err.textContent = T('WhatsApp did not open. Press Send again.'); }
       }
     }
@@ -3903,6 +4065,278 @@ body.chatopen { overflow: hidden; }
     }).catch(function (err) { say('lerr', err && err.message ? TS(err.message) : T('Could not turn on notifications.')); });
   };
 
+  // ================================================================
+  // ---- v100: a notification of a postponed call opens its card ----
+  // The service worker (or the address of the page: ?tab=leads&lead=ID) tells which card. The page waits for a fresh list, then shows the tab of that card and flashes it.
+  // lead = 'later' (several calls without an hour): the Postponed tab opens.
+  function openWanted() {
+    var id = L.wantLead;
+    if (!id) return;
+    if (Date.now() - (L.wantAt || 0) > 300000) { L.wantLead = ''; return; }      // too old: she did something else meanwhile
+    if (!L.pin || !L.loaded) return;                                               // after the sign-in and the first list
+    if (L.pane) { L.wantLead = ''; return; }
+    var tab = id === 'later' ? 'later' : '';
+    if (!tab) TABS.forEach(function (k) { if (!tab && cardsOf(k).some(function (x) { return String(x.id) === id; })) tab = k; });
+    L.wantLead = '';
+    if (!tab || L.duty === false) return;
+    L.tab = tab; L.tabSet = true;
+    renderLeads();
+    window.scrollTo(0, 0);
+    var c = L.cards[id];
+    if (c) {
+      try { c.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { }
+      c.classList.add('pulse');
+      setTimeout(function () { c.classList.remove('pulse'); }, 1600);
+    }
+  }
+  function wantCard(id) {
+    id = String(id || '');
+    if (!/^[A-Za-z0-9_-]{1,20}$/.test(id)) return;
+    L.wantLead = id; L.wantAt = Date.now();
+  }
+
+  // ================================================================
+  // ---- v100: the academy: the training videos of the call center ----
+  // The list comes from the catalog of the academy Worker (no title is written in this page). A video plays only with a pass: the Leads script makes it for a girl who is
+  // signed in (the secret that signs it stays in the Script properties of the Leads script and is never in this page). A pass lasts 3 hours; when it ends the page
+  // asks for a new one and the video goes on from the same second. The name of the girl is written over the whole video, so a copy of the screen shows who made it.
+  var ACADEMY_URL = String(CFG.academyUrl || 'https://techflex-academy.alamalmain86.workers.dev').replace(/\/+$/, '');
+  var HLS_SRC = 'https://cdn.jsdelivr.net/npm/hls.js@1.6.19/dist/hls.min.js';
+  var AC = { cat: null, watched: {}, saved: {}, saving: {}, cur: null, hls: null, gen: 0, lastRestart: 0, loading: false, hlsP: null, lastTouch: 0, netTries: 0, restarting: false };
+  var acVideo = $('acvideo'), acPlayer = $('acplayer'), acMarkBox = $('acmark');
+  try { acVideo.disablePictureInPicture = true; acVideo.disableRemotePlayback = true; } catch (e) { }
+
+  function acWho() { return String(L.agent || '').trim() || String($('office').textContent || '').trim() || 'TechFlex'; }
+  function acTitle() { $('acname').textContent = AC.cat && AC.cat.name ? String(AC.cat.name) : T('Call center academy'); }
+  function acMerge(w) {
+    Object.keys(w || {}).forEach(function (k) { if (/^[0-9]{2}$/.test(k) && w[k]) { AC.watched[k] = true; AC.saved[k] = true; } });
+  }
+  function acBadge(id) {
+    var n = document.querySelector('#aclist [data-id="' + id + '"] .acdone');
+    if (n) n.textContent = AC.watched[id] ? '\u2713 ' : '';
+  }
+  function acRow(v) {
+    var b = el('button', 'acrow'); b.type = 'button'; b.dataset.id = String(v.id);
+    var cv = el('div', 'accov');
+    var cover = String(v.cover || '');
+    if (/^\/[A-Za-z0-9_.\/-]+$/.test(cover) && cover.indexOf('//') !== 0) {
+      var im = document.createElement('img'); im.src = ACADEMY_URL + cover; im.alt = ''; im.loading = 'lazy'; im.draggable = false; cv.appendChild(im);
+    }
+    var pl = el('div', 'acplay'); pl.appendChild(document.createElement('i')); cv.appendChild(pl);
+    var mt = el('div', 'acmeta');
+    var nm = el('div', 'acname'); nm.setAttribute('data-raw', '1'); nm.dir = 'auto'; nm.textContent = String(v.number || '') + '. ' + String(v.title || '');
+    var du = el('div', 'acdur'); du.setAttribute('data-raw', '1');
+    du.appendChild(el('span', 'acdone', AC.watched[v.id] ? '\u2713 ' : ''));
+    du.appendChild(document.createTextNode(String(v.duration || '')));
+    mt.appendChild(nm); mt.appendChild(du);
+    b.appendChild(cv); b.appendChild(mt);
+    b.onclick = function () { acOpen(v); };
+    return b;
+  }
+  function acRender() {
+    var box = $('aclist');
+    box.textContent = '';
+    var cat = AC.cat;
+    if (!cat || !Array.isArray(cat.videos)) return;
+    var by = {};
+    cat.videos.forEach(function (v) { if (v && /^[0-9]{2}$/.test(String(v.id))) by[String(v.id)] = v; });
+    (Array.isArray(cat.sections) ? cat.sections : []).forEach(function (sec) {
+      var h = el('div', 'acs'); h.setAttribute('data-raw', '1'); h.dir = 'auto'; h.textContent = String((sec && sec.title) || '');
+      box.appendChild(h);
+      ((sec && Array.isArray(sec.videos)) ? sec.videos : []).forEach(function (id) { if (by[String(id)]) box.appendChild(acRow(by[String(id)])); });
+    });
+  }
+  function acEnter() {
+    acTitle();
+    if (AC.loading) return;
+    AC.loading = true;
+    var cat = fetch(ACADEMY_URL + '/catalog.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('catalog'); return r.json(); }).catch(function () { return null; });
+    var srv = lapi({ action: 'academy', pin: L.pin }).then(function (j) { return { j: j }; }, function (e) { return { e: e }; });
+    Promise.all([cat, srv]).then(function (rs) {
+      AC.loading = false;
+      var c = rs[0], s = rs[1];
+      if (s.e && s.e.bad && /code|pin/i.test(s.e.message)) { leadsLogout(); say('lgerr', T('Wrong code')); return; }
+      if (c && Array.isArray(c.videos)) AC.cat = c;
+      if (s.j && s.j.watched) acMerge(s.j.watched);
+      acTitle();
+      acRender();
+      if (!AC.cat) say('acerr', 'The academy list could not load. Check the internet and try again.');
+      else if (s.e) say('acerr', TS(s.e.message));
+      else say('acerr', '');
+    });
+  }
+
+  // the pass: asked from the Leads script, which checks her code first
+  function acToken() {
+    return lapi({ action: 'academy', pin: L.pin }).then(function (j) {
+      if (!j || !j.exp || !j.sig) throw new Error('The academy is not set up yet.');
+      if (j.watched) acMerge(j.watched);
+      return { exp: j.exp, sig: j.sig };
+    });
+  }
+  function acLoadHls() {
+    if (window.Hls) return Promise.resolve();
+    if (AC.hlsP) return AC.hlsP;
+    AC.hlsP = new Promise(function (ok, bad) {
+      var sc = document.createElement('script');
+      sc.src = HLS_SRC; sc.async = true;
+      sc.onload = function () { ok(); };
+      sc.onerror = function () { AC.hlsP = null; bad(new Error('The video could not play. Try again.')); };
+      document.head.appendChild(sc);
+    });
+    return AC.hlsP;
+  }
+  function acShowErr(msg) { var p = $('acperr'); p.textContent = msg ? T(msg) : ''; p.hidden = !msg; }
+  function acStop() {
+    if (AC.hls) { try { AC.hls.destroy(); } catch (e) { } AC.hls = null; }
+    try { acVideo.pause(); } catch (e) { }
+    acVideo.removeAttribute('src');
+    try { acVideo.load(); } catch (e) { }
+  }
+  function acPlay() { try { var p = acVideo.play(); if (p && p.catch) p.catch(function () { }); } catch (e) { } }
+  function acCanNative() { return !!(acVideo.canPlayType && acVideo.canPlayType('application/vnd.apple.mpegurl')); }
+  function acApple() {      // Safari, and every browser of the iPhone and the iPad (they all use the engine of Safari)
+    var ua = navigator.userAgent || '';
+    return /iPad|iPhone|iPod/.test(ua) || (/Safari/.test(ua) && !/Chrome|Chromium|CriOS|FxiOS|Edg|Android/.test(ua));
+  }
+  function acNative(src, at) {
+    acVideo.src = src;
+    if (at) acVideo.addEventListener('loadedmetadata', function () { try { acVideo.currentTime = at; } catch (e) { } }, { once: true });
+    acPlay();
+  }
+  function acStart(at) {
+    var cur = AC.cur;
+    if (!cur) return Promise.resolve();
+    var gen = ++AC.gen;
+    return acToken().then(function (t) {
+      if (AC.cur !== cur || gen !== AC.gen) return;
+      var src = ACADEMY_URL + '/v/' + t.exp + '/' + t.sig + '/' + cur.id + '/index.m3u8';
+      acStop();
+      acShowErr('');
+      if (acApple() && acCanNative()) { acNative(src, at); return; }      // Safari and the iPhone play it with the player of the phone
+      return acLoadHls().then(function () {
+        if (AC.cur !== cur || gen !== AC.gen) return;
+        if (!(window.Hls && window.Hls.isSupported())) {
+          if (acCanNative()) { acNative(src, at); return; }
+          throw new Error('The video cannot play on this phone.');
+        }
+        var h = new window.Hls({ startPosition: at || -1 });
+        AC.hls = h; AC.netTries = 0;
+        h.on(window.Hls.Events.ERROR, function (ev, data) {
+          if (AC.hls !== h || !data) return;
+          if (data.response && +data.response.code === 403) { acRestart(); return; }      // the pass ended: a new one at once, the same second (the player alone would try the same part again and again)
+          if (!data.fatal) return;
+          if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR) { if (++AC.netTries > 6) acShowErr('The video could not play. Try again.'); else h.startLoad(); }
+          else if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR) h.recoverMediaError();
+          else acShowErr('The video could not play. Try again.');
+        });
+        h.loadSource(src);
+        h.attachMedia(acVideo);
+        acPlay();
+      }, function (e) {
+        if (AC.cur !== cur || gen !== AC.gen) return;
+        if (acCanNative()) { acNative(src, at); return; }      // the script of the player did not load, but this phone can play it by itself
+        throw e;
+      });
+    }).catch(function (err) {
+      if (AC.cur !== cur || gen !== AC.gen) return;
+      if (err && err.bad && /code|pin/i.test(err.message)) { acClose(); leadsLogout(); say('lgerr', T('Wrong code')); return; }
+      acShowErr(err && err.message ? TS(err.message) : 'The video could not play. Try again.');
+    });
+  }
+  function acRestart() {
+    if (!AC.cur || AC.restarting) return;      // one new pass at a time (the player reports the same 403 several times)
+    if (Date.now() - AC.lastRestart < 20000) { acShowErr('The video could not play. Try again.'); return; }      // a second failure at once: it is not the end of a pass
+    AC.lastRestart = Date.now();
+    AC.restarting = true;
+    var done = function () { AC.restarting = false; };
+    acStart(acVideo.currentTime || 0).then(done, done);
+  }
+  function acWatched(id) {
+    if (!AC.watched[id]) { AC.watched[id] = true; acBadge(id); }
+    if (AC.saved[id] || AC.saving[id]) return;
+    AC.saving[id] = true;
+    lapi({ action: 'watch', pin: L.pin, video: id }).then(function () { AC.saved[id] = true; AC.saving[id] = false; }, function () { setTimeout(function () { AC.saving[id] = false; }, 10000); });
+  }
+  function acOpen(v) {
+    AC.cur = v; AC.lastRestart = 0; AC.restarting = false;
+    $('acbox').hidden = false;
+    acShowErr('');
+    acMark();
+    acStart(0);
+  }
+  function acClose() {
+    AC.cur = null; AC.gen++;
+    acStop();
+    acFull(false);
+    $('acbox').hidden = true;
+    acShowErr('');
+  }
+
+  // the name of the girl, tilted and light, repeated over the whole box (above the picture and the controls)
+  function acMark() {
+    var box = acMarkBox, name = acWho();
+    box.textContent = '';
+    var w = box.clientWidth, h = box.clientHeight;
+    if (!w || !h) return;
+    var size = Math.max(14, Math.round(w / 40));
+    var sx = size * (name.length * 0.6 + 7), sy = size * 5, row = 0;
+    for (var y = -sy; y < h + sy; y += sy, row++) {
+      for (var x = -sx + (row % 2) * (sx / 2); x < w + sx; x += sx) {
+        var sp = document.createElement('span');
+        sp.textContent = name; sp.style.fontSize = size + 'px'; sp.style.left = x + 'px'; sp.style.top = y + 'px';
+        box.appendChild(sp);
+      }
+    }
+  }
+  // full screen = the box (the video and the name together), never the video alone. The iPhone has no full screen for a box: the box fills the window.
+  function acIsFull() { return document.fullscreenElement === acPlayer || acPlayer.classList.contains('fake'); }
+  function acFull(on) {
+    if (on) {
+      var done = false;
+      try {
+        if (acPlayer.requestFullscreen) {
+          var r = acPlayer.requestFullscreen();
+          if (r && r.then) r.then(function () { try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () { }); } catch (e) { } }, function () { acPlayer.classList.add('fake'); });
+          done = true;
+        }
+      } catch (e) { }
+      if (!done) acPlayer.classList.add('fake');
+    } else {
+      try { if (document.fullscreenElement) { var x = document.exitFullscreen(); if (x && x.catch) x.catch(function () { }); } } catch (e) { }
+      acPlayer.classList.remove('fake');
+      try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) { }
+    }
+    setTimeout(acMark, 200);
+  }
+  acVideo.addEventListener('webkitbeginfullscreen', function () {      // the native full screen of the iPhone would hide the name: leave it and fill the window
+    try { acVideo.webkitExitFullscreen(); } catch (e) { }
+    acPlayer.classList.add('fake');
+    setTimeout(acMark, 200);
+  });
+  document.addEventListener('fullscreenchange', function () {
+    if (document.fullscreenElement === acVideo) {      // the browser made the video itself full screen: change to the box so the name stays on top
+      var x = null;
+      try { x = document.exitFullscreen(); } catch (e) { }
+      var go = function () { acFull(true); };
+      if (x && x.then) x.then(go, function () { acPlayer.classList.add('fake'); }); else go();
+    }
+    setTimeout(acMark, 200);
+  });
+  window.addEventListener('resize', function () { if (AC.cur) acMark(); });
+  acVideo.addEventListener('error', function () { if (!AC.hls && AC.cur) acRestart(); });
+  acVideo.addEventListener('playing', function () { acShowErr(''); AC.netTries = 0; });
+  acVideo.addEventListener('timeupdate', function () {
+    var cur = AC.cur;
+    if (!cur || !acVideo.duration || !isFinite(acVideo.duration)) return;
+    var now = Date.now();
+    if (now - AC.lastTouch > 15000) { AC.lastTouch = now; touched(); }      // she is learning: the office does not see her as idle
+    if (acVideo.currentTime >= acVideo.duration * 0.9) acWatched(cur.id);      // 90 % watched = done
+  });
+  acPlayer.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  $('acclose').onclick = acClose;
+  $('acfull').onclick = function () { acFull(!acIsFull()); };
+
   // ---- start ----
   function leadsInit() {
     if (!L.on) return false;
@@ -3918,10 +4352,18 @@ body.chatopen { overflow: hidden; }
     store(PEND_KEY, '');
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js').catch(function () { });
-      navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.type === 'open-leads') setTab('leads'); });
+      navigator.serviceWorker.addEventListener('message', function (e) {
+        if (!e.data || e.data.type !== 'open-leads') return;
+        wantCard(e.data.lead);      // v100: the notification of a postponed call carries the id of the card
+        acClose();
+        L.pane = '';
+        setTab('leads');
+      });
     }
     var shared = /[?&]shared=1/.test(location.search);
-    try { if (/[?&](shared|tab)=/.test(location.search) && history.replaceState) history.replaceState(null, '', location.pathname); } catch (e) { }
+    var lm = /[?&]lead=([A-Za-z0-9_-]{1,20})/.exec(location.search);      // v100: the app was closed: the notification opened it with ?tab=leads&lead=ID
+    if (lm) wantCard(lm[1]);
+    try { if (/[?&](shared|tab|lead)=/.test(location.search) && history.replaceState) history.replaceState(null, '', location.pathname); } catch (e) { }
     tabCount();
     if (shared && L.pin) {
       readShared().then(function (files) {
