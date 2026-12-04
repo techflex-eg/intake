@@ -130,6 +130,10 @@ button { font: inherit; }
 .f.bad input, .f.bad select { background: var(--bad-bg); border-color: var(--bad); }
 .f.hand input, .f.hand select { background: var(--hand-bg); border-color: #d4a400; }
 .f.info .reason { color: var(--muted); font-weight: 500; }
+/* v102: what the close look read (under the field) and the line about the values that have no arrow */
+.f .alt { margin: 4px 0 8px; font-size: 13px; font-weight: 700; color: var(--ink); }
+.f .alt:empty { display: none; }
+.note.mknote { margin: -2px 0 12px; font-size: 13px; }
 .ro { padding: 12px; border-radius: 10px; background: var(--bg); border: 2px solid var(--line); min-height: 48px; }
 .ro.bad { background: var(--bad-bg); border-color: var(--bad); }
 .hint { font-size: 12px; color: var(--muted); margin-top: 3px; }
@@ -446,7 +450,7 @@ body.chatopen { overflow: hidden; }
 <body>
 <header>
   <div class="hrow">
-    <div><h1 class="office" id="office"></h1><div class="who"><span id="hello" hidden></span><span id="ver">v101</span></div></div>
+    <div><h1 class="office" id="office"></h1><div class="who"><span id="hello" hidden></span><span id="ver">v102</span></div></div>
     <div class="hbtns"><button type="button" class="hb" id="lang" aria-label="Language"></button><button type="button" class="hb" id="theme" aria-label="Day or night"></button><button type="button" class="hb" id="out" hidden>Sign out</button></div>
   </div>
     <div id="tabs" hidden><button type="button" id="tabL" class="on">Leads</button><button type="button" id="tabD">New driver</button><button type="button" id="tabW">My wallet</button><button type="button" id="tabA">Academy</button></div>
@@ -518,6 +522,7 @@ body.chatopen { overflow: hidden; }
     <div id="sum" class="sum ok"></div>
     <div id="readnote" class="sum warn" style="display:none"></div>
     <div id="oncenote" class="sum once" style="display:none"></div>
+    <div id="marknote" class="sum once" style="display:none"></div>
     <div id="docs"></div>
     <p class="note err" id="e3"></p>
     <div class="busy" id="b3"><div class="spin"></div><div id="b3t">Saving...</div></div>
@@ -672,8 +677,8 @@ body.chatopen { overflow: hidden; }
   var LOCATE_SIDE = 1000;
   var ORIENT_SIDE = 520;
   var READ_FRONT = 1600, READ_BACK = 1100, ZOOM_W = 1500, SAVE_SIDE = 1600, VIEW_SIDE = 900;      // the AI gets each card BIGGER (a small card is zoomed up to 6 times) and sharper
-  var MAX_UP = 6, VIEW_UP = 3;
-  var WAIT = Object.assign({ locate: 150000, orient: 60000, read: 240000, save: 150000, ping: 30000 }, CFG.waits || {});      // how long the page waits for each call (ms)
+  var MAX_UP = 6, VIEW_UP = 3, CLOSE_SIDE = 900, CLOSE_UP = 8;      // v102: a cut-out of an arrow is made up to 8 times bigger, to 900 on the long side
+  var WAIT = Object.assign({ locate: 150000, orient: 60000, read: 240000, closeup: 75000, save: 150000, ping: 30000 }, CFG.waits || {});      // how long the page waits for each call (ms)
 
   var pidn = 0;
   var TAB = 'driver';                       // the tab that shows: driver (the New driver flow) or leads
@@ -890,6 +895,10 @@ body.chatopen { overflow: hidden; }
     'Finding the documents...': '\u0628\u062f\u0648\u0651\u0631 \u0639\u0644\u0649 \u0627\u0644\u0623\u0648\u0631\u0627\u0642...',
     'Turning the pictures the right way...': '\u0628\u0638\u0628\u0637 \u0627\u062a\u062c\u0627\u0647 \u0627\u0644\u0635\u0648\u0631...',
     'Making the pictures bigger and sharper...': '\u0628\u0643\u0628\u0651\u0631 \u0627\u0644\u0635\u0648\u0631 \u0648\u0628\u0648\u0636\u0651\u062d\u0647\u0627...',
+    'Checking the arrows...': '\u0628\u062a\u0623\u0643\u062f \u0645\u0646 \u0627\u0644\u0623\u0633\u0647\u0645...',
+    'A closer look read it as:': '\u0644\u0645\u0627 \u0642\u0631\u0651\u0628\u062a \u0634\u0641\u062a\u0647\u0627 \u0643\u062f\u0647:',
+    'A field without a number has no arrow: look for it on the picture.': '\u0627\u0644\u062e\u0627\u0646\u0629 \u0627\u0644\u0644\u064a \u0645\u0646 \u063a\u064a\u0631 \u0631\u0642\u0645 \u0645\u0641\u064a\u0647\u0627\u0634 \u0633\u0647\u0645: \u062f\u0648\u0631\u064a \u0639\u0644\u064a\u0647\u0627 \u0641\u064a \u0627\u0644\u0635\u0648\u0631\u0629.',
+    'The arrows could not be checked, so they are not shown. Look for each value on the picture.': '\u0645\u0639\u0631\u0641\u062a\u0634 \u0623\u062a\u0623\u0643\u062f \u0645\u0646 \u0627\u0644\u0623\u0633\u0647\u0645 \u0641\u0645\u0634 \u0647\u0639\u0631\u0636\u0647\u0627. \u062f\u0648\u0631\u064a \u0639\u0644\u0649 \u0643\u0644 \u0642\u064a\u0645\u0629 \u0641\u064a \u0627\u0644\u0635\u0648\u0631\u0629.',
     'Reading the documents...': '\u0628\u0642\u0631\u0623 \u0627\u0644\u0623\u0648\u0631\u0627\u0642...',
     'Saving...': '\u0628\u062d\u0641\u0638...',
     's': '\u062b',
@@ -1934,15 +1943,107 @@ body.chatopen { overflow: hidden; }
     });
     return chain.then(function () { return out; });
   }
+  // ---------- v102: every arrow is checked by a close look ----------
+  // The AI that reads a whole card can put an arrow on the wrong value (the date of birth instead of the date of issue). So an arrow is not trusted: the page cuts its place out of the
+  // picture that was read, the server reads that cut-out alone and says if it holds the value of the field. An arrow that was not confirmed is not shown. A value that the close look
+  // reads in another way is marked "Not sure" and the other reading is shown under the field.
+  var CLOSE_DOC = { national_id: 'id', name: 'dl', dl_issue: 'dl', dl_expiry: 'dl', plate: 'vl', vin: 'vl', compliance: 'vl' };
+  function closeOn() { return !!(S.info && S.info.closeup === true); }                 // an old server (or a switch that is off) does not say true: the arrows stay as they were
+  // A picture that was read (a data URL) as a canvas.
+  function loadUrl(url) {
+    return new Promise(function (resolve) {
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var c = document.createElement('canvas');
+          c.width = img.naturalWidth; c.height = img.naturalHeight;
+          c.getContext('2d').drawImage(img, 0, 0);
+          resolve(c);
+        } catch (e) { resolve(null); }
+      };
+      img.onerror = function () { resolve(null); };
+      img.src = url;
+    });
+  }
+  function goodBox(b) {
+    return Array.isArray(b) && b.length === 4 && b.every(function (x) { return typeof x === 'number' && isFinite(x) && x >= 0 && x <= 1000; }) && b[2] > b[0] && b[3] > b[1];
+  }
+  // The place of a value (box = top, left, bottom, right; 0 to 1000) cut out of the picture with a little space around it, bigger and sharper (the AI reads it alone).
+  function cutBox(c, box) {
+    var W = c.width, H = c.height;
+    var y0 = box[0] / 1000 * H, x0 = box[1] / 1000 * W, y1 = box[2] / 1000 * H, x1 = box[3] / 1000 * W;
+    if (x1 - x0 < 4 || y1 - y0 < 4) return null;
+    var px = Math.max((x1 - x0) * 0.1, W * 0.012), py = Math.max((y1 - y0) * 0.3, H * 0.012);
+    var sx = Math.max(0, Math.floor(x0 - px)), sy = Math.max(0, Math.floor(y0 - py));
+    var ex = Math.min(W, Math.ceil(x1 + px)), ey = Math.min(H, Math.ceil(y1 + py));
+    if (ex - sx < 8 || ey - sy < 8) return null;
+    var o = document.createElement('canvas');
+    o.width = ex - sx; o.height = ey - sy;
+    o.getContext('2d').drawImage(c, sx, sy, o.width, o.height, 0, 0, o.width, o.height);
+    return toUrl(enhance(scaleTo(o, CLOSE_SIDE, CLOSE_UP), 2), 0.9);
+  }
+  // No arrow at all (the close look did not work): the girl finds each value on the picture.
+  function noArrows(r) { r.boxes = {}; r.marksOff = true; return r; }
+  // Gives the answer of the server (always: it never fails) with the arrows that were confirmed.
+  function verifyMarks(r, docs) {
+    try {
+      var boxes = (r && r.boxes) || {}, names = Object.keys(boxes);
+      if (!names.length || !closeOn()) return Promise.resolve(r);
+      busy('b2', true, 'Checking the arrows...');
+      var vals = {}, items = [], pics = {}, chain = Promise.resolve();
+      Object.keys(CLOSE_DOC).forEach(function (f) { var v = (r.fields || {})[f]; vals[f] = v === undefined || v === null ? '' : String(v); });
+      names.forEach(function (f) {
+        var b = boxes[f], d = CLOSE_DOC[f], url = d && b && docs && docs[d] && docs[d][b.image];
+        if (!url || !goodBox(b.box) || !vals[f].trim()) return;                  // nothing to cut or no value: no arrow
+        var pk = d + '_' + b.image;
+        chain = chain.then(function () {
+          if (pics[pk] !== undefined) return pics[pk];
+          return loadUrl(url).then(function (cv) { pics[pk] = cv; return cv; });
+        }).then(function (cv) {
+          var im = cv ? cutBox(cv, b.box) : null;
+          if (im) items.push({ field: f, image: im });
+        });
+      });
+      return chain.then(function () {
+        Object.keys(pics).forEach(function (k) { if (pics[k]) { pics[k].width = 1; pics[k].height = 1; } });
+        if (!items.length) return noArrows(r);
+        return api('closeup', { items: items, values: vals }).then(function (ans) {
+          var list = ans && Array.isArray(ans.items) ? ans.items : null;
+          if (!list) return noArrows(r);
+          var judged = {};
+          list.forEach(function (x) {
+            if (!x || !boxes[x.field] || judged[x.field]) return;
+            judged[x.field] = true;
+            if (x.match === true) return;                                          // the cut-out holds the value: its arrow stays
+            delete boxes[x.field];                                                 // it holds something else: a wrong arrow is worse than none
+            var alt = typeof x.alt === 'string' ? x.alt.replace(/\s+/g, ' ').trim() : '';
+            if (alt && alt !== String(vals[x.field]).replace(/\s+/g, ' ').trim()) {      // and it reads the value in another way: she looks at it
+              r.unsure = r.unsure || {}; r.unsure[x.field] = true;
+              r.alt = r.alt || {}; r.alt[x.field] = alt;
+            }
+          });
+          Object.keys(boxes).forEach(function (f) { if (!judged[f]) delete boxes[f]; });      // an arrow that nobody confirmed is not shown
+          r.boxes = boxes;
+          return r;
+        }, function (err) {
+          if (err && /close look is off/i.test(err.message || '')) { if (S.info) S.info.closeup = false; return r; }      // the manager turned it off meanwhile: the arrows stay as they were
+          return noArrows(r);
+        });
+      }).catch(function () { return noArrows(r); });
+    } catch (e) {
+      return Promise.resolve(r && r.boxes ? noArrows(r) : r);
+    }
+  }
   $('next2').onclick = function () {
     if (S.busy) return;
     say('e2', '');
     busy('b2', true, 'Making the pictures bigger and sharper...');
+    var docs = null;
     var wait = S.slots.filter(function (s) { return s.ok && !s.found && !s.turned; }).map(turnOne);              // a picture that she drew and did not close with Done
     Promise.all(wait).then(function () {
       return cropsFor(S.slots.filter(function (s) { return s.ok; }));
     }).then(function (crops) {
-      var docs = { id: {}, dl: {}, vl: {} };
+      docs = { id: {}, dl: {}, vl: {} };
       S.slots.forEach(function (s) {
         var c = crops[s.side];
         if (!c) return;
@@ -1959,6 +2060,8 @@ body.chatopen { overflow: hidden; }
         if (ask && r && r.area && S.areaIn === ask && !hasArabic(r.area)) { S.area = r.area; S.areaDone = ask; S.areaHow = r.areaHow || ''; }
         return r;
       });
+    }).then(function (r) {
+      return verifyMarks(r, docs);
     }).then(function (r) {
       busy('b2', false);
       S.read = r;
@@ -2098,7 +2201,7 @@ body.chatopen { overflow: hidden; }
       ['front', 'back'].forEach(function (p) {
         var c = slotData(g.doc + '_' + p);
         if (!c) return;
-        var marked = g.fields.some(function (f) { return nums[f[0]] && boxes[f[0]].image === p; });
+        var marked = p === 'front' || g.fields.some(function (f) { return nums[f[0]] && boxes[f[0]].image === p; });          // v102: a front stays big (a value without an arrow is looked for on it)
         var w = el('div', 'dimg' + (marked ? '' : ' small'));
         w.appendChild(c);
         g.fields.forEach(function (f) {
@@ -2120,6 +2223,7 @@ body.chatopen { overflow: hidden; }
         imgs.appendChild(w);
       });
       card.appendChild(imgs);
+      if (S.read && !S.read.marksOff && imgs.firstChild && g.fields.some(function (f) { return !nums[f[0]]; })) card.appendChild(el('p', 'note mknote', 'A field without a number has no arrow: look for it on the picture.'));      // (when no arrow could be checked, one line at the top says it)
       g.fields.forEach(function (f) {
         var row = fieldRow(f[0], f[1], f[2]);
         if (nums[f[0]]) {
@@ -2202,6 +2306,9 @@ body.chatopen { overflow: hidden; }
     var rs = el('div', 'reason');
     rs.id = 'r_' + key;
     wrap.appendChild(rs);
+    var al = el('div', 'alt');                                                        // v102: "A closer look read it as: ..."
+    al.id = 'a_' + key;
+    wrap.appendChild(al);
     return wrap;
   }
   function turnArea(inp) {
@@ -2219,6 +2326,20 @@ body.chatopen { overflow: hidden; }
       refresh();
     }).catch(function () { if (S.areaBusy === v) S.areaBusy = ''; refresh(); });                    // no answer: the server writes it in English letters when it saves
   }
+  // The other reading of a value (the close look read it in another way): a quiet line under the field, until she writes that reading herself.
+  function paintAlt(al, k) {
+    var alt = (S.read && S.read.alt && S.read.alt[k]) || '';
+    var now = String(S.fields[k] === undefined || S.fields[k] === null ? '' : S.fields[k]).replace(/\s+/g, ' ').trim();
+    var sig = alt && now !== alt ? alt : '';
+    if ((al.getAttribute('data-sig') || '') === sig) return;                           // refresh runs at every key that she types: the line is made again only when it changes
+    al.setAttribute('data-sig', sig);
+    al.textContent = '';
+    if (!sig) return;
+    al.appendChild(document.createTextNode(T('A closer look read it as:') + ' '));
+    var b = document.createElement('bdi');                                            // the plate has Arabic letters and digits: it keeps its own order
+    b.textContent = sig;
+    al.appendChild(b);
+  }
   function refresh() {
     var bad = check(), info = infoLines();
     var reasons = [];
@@ -2227,6 +2348,8 @@ body.chatopen { overflow: hidden; }
       if (!w) return;
       w.className = 'f' + (bad[k] ? ' bad' : (S.edited[k] ? ' hand' : '')) + (!bad[k] && info[k] ? ' info' : '');
       $('r_' + k).textContent = bad[k] || info[k] || '';
+      var al = $('a_' + k);
+      if (al) paintAlt(al, k);
       if (bad[k]) reasons.push(bad[k]);
     });
     var dob = birthKey(digits(S.fields.national_id));
@@ -2239,6 +2362,11 @@ body.chatopen { overflow: hidden; }
     if (u.length) { sum.className = 'sum warn'; sumText = T('Red = a problem: {list}. Look at the pictures and fix what you can. You can still save: the manager will see the problem.', { list: u.map(function (x) { return T(x); }).join(T('; ')) }); }
     else { sum.className = 'sum ok'; sumText = T('All good. Yellow = something you changed.'); }
     if (u.some(function (x) { return /^Not sure/.test(x); })) sumText += ' ' + T('Not sure = the two readings of the card were different: look at the arrow on the card, then touch the field.');
+    var mn = $('marknote'), off = !!(S.read && S.read.marksOff);                      // v102: the close look did not work: no arrow is shown
+    if (mn) {
+      mn.style.display = off ? 'block' : 'none';
+      mn.textContent = off ? T('The arrows could not be checked, so they are not shown. Look for each value on the picture.') : '';
+    }
     var rn = $('readnote'), fl = (S.read && S.read.failed) || {};
     var fn = Object.keys(fl).filter(function (d) { return DOC_FIELDS[d] && DOC_FIELDS[d].some(function (x) { return !S.edited[x]; }); });      // a document that she typed by hand is not told again
     if (rn) {
