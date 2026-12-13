@@ -244,6 +244,11 @@ html[dir=rtl] .th button { right: auto; left: 4px; }
 .lstat.s-wait { color: #b26a00; } .lstat.s-due { color: #ef6c00; } .lstat.s-ok { color: #2e7d32; } .lstat.s-no { color: var(--muted); } .lstat.s-late { color: var(--bad); }
 :root[data-theme="dark"] .lstat.s-wait { color: #ffcc80; } :root[data-theme="dark"] .lstat.s-ok { color: #7fe0b0; }
 .lcard.due { border-color: #ef6c00; }
+/* v104: the box of "New user" (the name, the area, the cycle and the day of the Day Zero) */
+.nubox label { margin: 10px 0 5px; }
+.nubox label:first-child { margin-top: 0; }
+.nubox input[type=date] { width: 100%; font: inherit; color: var(--ink); background: var(--bg); border: 2px solid var(--line); border-radius: 10px; padding: 12px; min-height: 48px; }
+.nubox input[type=date]:focus { outline: none; border-color: var(--brand); }
 .msgstep { margin-top: 10px; }
 .msgstep .btn { width: 100%; margin-top: 8px; }
 .msgstep textarea { width: 100%; }
@@ -450,7 +455,7 @@ body.chatopen { overflow: hidden; }
 <body>
 <header>
   <div class="hrow">
-    <div><h1 class="office" id="office"></h1><div class="who"><span id="hello" hidden></span><span id="ver">v102</span></div></div>
+    <div><h1 class="office" id="office"></h1><div class="who"><span id="hello" hidden></span><span id="ver">v104</span></div></div>
     <div class="hbtns"><button type="button" class="hb" id="lang" aria-label="Language"></button><button type="button" class="hb" id="theme" aria-label="Day or night"></button><button type="button" class="hb" id="out" hidden>Sign out</button></div>
   </div>
     <div id="tabs" hidden><button type="button" id="tabL" class="on">Leads</button><button type="button" id="tabD">New driver</button><button type="button" id="tabW">My wallet</button><button type="button" id="tabA">Academy</button></div>
@@ -695,6 +700,15 @@ body.chatopen { overflow: hidden; }
     name = String(name || CFG.office || OFFICE_NAME || '').replace(/\s+/g, ' ').trim().slice(0, 40);
     $('office').textContent = name || T('Office X');
     document.title = 'TechFlex';
+  }
+  // v103: the header tells the version of the page and the version of the server (Intake.gs): at a glance the manager sees if both are new. A server of version 1.3 or older does not tell its version: "old".
+  var PAGE_VER = 'v104';
+  function showVer(info) {
+    var v = $('ver');
+    if (!v) return;
+    var sv = info && info.version !== undefined && info.version !== null ? String(info.version).replace(/[^0-9A-Za-z.]/g, '').slice(0, 12) : '';
+    v.dir = 'ltr';                                                                 // letters and digits: the same order in the Arabic page
+    v.textContent = PAGE_VER + ' - server ' + (sv || 'old');
   }
 
   // ---------- the language ----------
@@ -1053,6 +1067,21 @@ body.chatopen { overflow: hidden; }
     'WhatsApp did not open. Press WhatsApp again.': '\u0648\u0627\u062a\u0633\u0627\u0628 \u0645\u0627\u062a\u0641\u062a\u062d\u0634. \u0627\u0636\u063a\u0637\u064a \u00ab\u0648\u0627\u062a\u0633\u0627\u0628\u00bb \u062a\u0627\u0646\u064a.',
     'Calling...': '\u062c\u0627\u0631\u064a \u0627\u0644\u0627\u062a\u0635\u0627\u0644...',
     'Add driver': '\u0633\u062c\u0651\u0644\u064a \u0628\u064a\u0627\u0646\u0627\u062a\u0647',
+    'New user': '\u064a\u0648\u0632\u0631 \u062c\u062f\u064a\u062f',
+    'Driver name': '\u0627\u0633\u0645 \u0627\u0644\u0645\u0646\u062f\u0648\u0628',
+    'Area': '\u0627\u0644\u0645\u0646\u0637\u0642\u0629',
+    'Cycle': '\u0627\u0644\u0633\u0627\u064a\u0643\u0644',
+    'Day Zero': '\u064a\u0648\u0645 \u0627\u0644\u062d\u0636\u0648\u0631',
+    'Choose...': '\u0627\u062e\u062a\u0627\u0631\u064a...',
+    'Send the data': '\u0627\u0628\u0639\u062a\u064a \u0627\u0644\u0628\u064a\u0627\u0646\u0627\u062a',
+    'Sending...': '\u0628\u064a\u062a\u0628\u0639\u062a...',
+    'Write the name of the driver.': '\u0627\u0643\u062a\u0628\u064a \u0627\u0633\u0645 \u0627\u0644\u0645\u0646\u062f\u0648\u0628.',
+    'Write the area.': '\u0627\u0643\u062a\u0628\u064a \u0627\u0644\u0645\u0646\u0637\u0642\u0629.',
+    'Choose the cycle.': '\u0627\u062e\u062a\u0627\u0631\u064a \u0627\u0644\u0633\u0627\u064a\u0643\u0644.',
+    'Choose the day of the Day Zero.': '\u0627\u062e\u062a\u0627\u0631\u064a \u064a\u0648\u0645 \u0627\u0644\u062d\u0636\u0648\u0631.',
+    'Sent to the office - {c}': '\u0627\u062a\u0628\u0639\u062a \u0644\u0644\u0645\u0643\u062a\u0628 - {c}',
+    'The office email is not set. Tell the manager.': '\u0625\u064a\u0645\u064a\u0644 \u0627\u0644\u0645\u0643\u062a\u0628 \u0645\u0634 \u0645\u062a\u0638\u0628\u0637. \u0642\u0648\u0644\u064a \u0644\u0644\u0645\u062f\u064a\u0631.',
+    'The email did not go. Try again.': '\u0627\u0644\u0625\u064a\u0645\u064a\u0644 \u0645\u0627 \u0627\u062a\u0628\u0639\u062a\u0634. \u062d\u0627\u0648\u0644\u064a \u062a\u0627\u0646\u064a.',
     'Call summary': '\u0645\u0644\u062e\u0635 \u0627\u0644\u0645\u0643\u0627\u0644\u0645\u0629',
     'Write what happened in the call': '\u0627\u0643\u062a\u0628\u064a \u0627\u0644\u0644\u064a \u062d\u0635\u0644 \u0641\u064a \u0627\u0644\u0645\u0643\u0627\u0644\u0645\u0629',
     'No Answer': '\u0645\u0627\u0631\u062f\u0634',
@@ -1296,6 +1325,7 @@ body.chatopen { overflow: hidden; }
   function openForm() {
     api('ping').then(function (info) {
       S.info = info;
+      showVer(info);
       setOffice();
       fillDays();
       show('s1');
@@ -1315,6 +1345,7 @@ body.chatopen { overflow: hidden; }
     api('ping').then(function (info) {
       store('intakeCode', v);
       S.info = info;
+      showVer(info);
       setOffice();
       fillDays();
       show('s1');
@@ -1947,7 +1978,10 @@ body.chatopen { overflow: hidden; }
   // The AI that reads a whole card can put an arrow on the wrong value (the date of birth instead of the date of issue). So an arrow is not trusted: the page cuts its place out of the
   // picture that was read, the server reads that cut-out alone and says if it holds the value of the field. An arrow that was not confirmed is not shown. A value that the close look
   // reads in another way is marked "Not sure" and the other reading is shown under the field.
+  // v103: when the close look reads the SAME place in another way (a name with another spelling, a plate with a digit that is not the same: the server says near = true, with the other reading), the arrow STAYS:
+  // the place is right, only the reading is not sure, and the girl needs the arrow to look at the value. A date is never near, and an arrow that points at another value is still dropped.
   var CLOSE_DOC = { national_id: 'id', name: 'dl', dl_issue: 'dl', dl_expiry: 'dl', plate: 'vl', vin: 'vl', compliance: 'vl' };
+  var NEAR_FIELDS = { national_id: 1, name: 1, plate: 1, vin: 1 };                     // v103: only these fields may keep their arrow when the close look reads another value (never a date or the compliance: their arrow may sit on another date, whatever a server says)
   function closeOn() { return !!(S.info && S.info.closeup === true); }                 // an old server (or a switch that is off) does not say true: the arrows stay as they were
   // A picture that was read (a data URL) as a canvas.
   function loadUrl(url) {
@@ -2015,9 +2049,11 @@ body.chatopen { overflow: hidden; }
             if (!x || !boxes[x.field] || judged[x.field]) return;
             judged[x.field] = true;
             if (x.match === true) return;                                          // the cut-out holds the value: its arrow stays
-            delete boxes[x.field];                                                 // it holds something else: a wrong arrow is worse than none
             var alt = typeof x.alt === 'string' ? x.alt.replace(/\s+/g, ' ').trim() : '';
-            if (alt && alt !== String(vals[x.field]).replace(/\s+/g, ' ').trim()) {      // and it reads the value in another way: she looks at it
+            var other = !!alt && alt !== String(vals[x.field]).replace(/\s+/g, ' ').trim();
+            var near = x.near === true && other && Object.prototype.hasOwnProperty.call(NEAR_FIELDS, x.field);
+            if (!near) delete boxes[x.field];                                      // it holds something else: a wrong arrow is worse than none (v103: the same place read in another way keeps its arrow)
+            if (other) {                                                           // it reads the value in another way: she looks at it
               r.unsure = r.unsure || {}; r.unsure[x.field] = true;
               r.alt = r.alt || {}; r.alt[x.field] = alt;
             }
@@ -2427,7 +2463,7 @@ body.chatopen { overflow: hidden; }
   // When it is empty nothing of this shows and the page works as it did before (with the access code of the manager).
   // ONE code for the whole page: the 4-digit code of the girl (the Agents tab of the Call Center sheet) opens the leads and New driver.
   var LEADS_URL = String(LEADS_API_URL || CFG.leadsUrl || '').trim();
-  var L = { on: !!LEADS_URL && !/^PASTE/.test(LEADS_URL), waOn: false, pin: '', agent: '', duty: true, close: 22, push: -1, synced: false, loaded: false, dutyBusy: false, epoch: 0, tab: '', tabSet: false, tabs: {}, counts: {}, dueN: {}, done: 0, remaining: 0, wa: {}, cards: {}, open: {}, pending: null, busyList: false, shared: null, wantWho: false, last: '', vapid: '', called: {}, waTries: {}, chatTries: {}, pendingChat: null, pendingRes: null, resume: null, logging: false };
+  var L = { on: !!LEADS_URL && !/^PASTE/.test(LEADS_URL), waOn: false, newUser: false, cycles: [], pin: '', agent: '', duty: true, close: 22, push: -1, synced: false, loaded: false, dutyBusy: false, epoch: 0, tab: '', tabSet: false, tabs: {}, counts: {}, dueN: {}, done: 0, remaining: 0, wa: {}, cards: {}, open: {}, pending: null, busyList: false, shared: null, wantWho: false, last: '', vapid: '', called: {}, waTries: {}, chatTries: {}, pendingChat: null, pendingRes: null, resume: null, logging: false };
   var LEADS_EVERY = CFG.leadsEvery || 10000;          // v97: a status that changed in the Onboarding file shows on the card within seconds
   var WA_MIN_MS = CFG.waMinMs || 8000;          // she must stay in WhatsApp at least this long after she taps Send on WhatsApp (the second short try is accepted, the manager sees it as Short)
   var PEND_KEY = 'leadsPend', PEND_MAX_MS = 6 * 3600000;      // a call that waits for her to come back is kept on the phone; one older than 6 hours is dropped
@@ -2676,7 +2712,7 @@ body.chatopen { overflow: hidden; }
   };
   function leadsLogout() {
     acClose(); L.wantLead = ''; L.pane = '';
-    L.pin = ''; L.agent = ''; L.tabs = {}; L.counts = {}; L.dueN = {}; L.cards = {}; L.open = {}; L.called = {}; L.waTries = {}; L.pending = null; L.pendingRes = null; L.pendingChat = null; L.loaded = false; L.tabSet = false; L.tab = ''; L.duty = true; L.epoch++; L.push = -1; L.synced = false; L.waOn = false;
+    L.pin = ''; L.agent = ''; L.tabs = {}; L.counts = {}; L.dueN = {}; L.cards = {}; L.open = {}; L.called = {}; L.waTries = {}; L.pending = null; L.pendingRes = null; L.pendingChat = null; L.loaded = false; L.tabSet = false; L.tab = ''; L.duty = true; L.epoch++; L.push = -1; L.synced = false; L.waOn = false; L.newUser = false; L.cycles = [];
     chatReset();
     $('llist').innerHTML = '';
     armReset();
@@ -2741,6 +2777,8 @@ body.chatopen { overflow: hidden; }
     L.loaded = true;
     if (+j.realCallMs > CALL_MIN_MS) CALL_MIN_MS = +j.realCallMs;          // the server decides what a real call is: the page is never looser (an old number in config.js cannot open a card for a call that the server counts as a Try)
     L.waOn = j.waOn === true;                                              // the one chat is connected and switched on (the server says so)
+    L.newUser = j.newUser === true && Array.isArray(j.cycles) && j.cycles.length > 0;      // v104: the office set its mail address and its cycles (an older server says nothing: the button stays hidden)
+    L.cycles = L.newUser ? j.cycles.map(function (x) { return String(x); }) : [];
     L.close = +j.close || L.close;
     L.push = +j.push || 0;
     if (j.vapidPublicKey) { L.vapid = String(j.vapidPublicKey); store('leadsVapid', L.vapid); }      // the key comes with every list: a girl that is signed in already gets the notification button too
@@ -3087,6 +3125,23 @@ body.chatopen { overflow: hidden; }
     c.r.hint.className = 'note lhint' + (bad ? ' err' : '');
     c.r.hint.hidden = !text;
   }
+  function fillCycles(sel, chosen) {
+    sel.innerHTML = '';
+    var first = document.createElement('option');
+    first.value = '';
+    first.textContent = T('Choose...');
+    first.setAttribute('data-raw', '1');
+    sel.appendChild(first);
+    var list = L.cycles || [];
+    list.forEach(function (x) {
+      var o = document.createElement('option');
+      o.value = String(x);
+      o.textContent = String(x);
+      o.setAttribute('data-raw', '1');
+      sel.appendChild(o);
+    });
+    sel.value = list.indexOf(chosen) !== -1 ? chosen : '';
+  }
   function makeCard(ld) {
     var c = el('div', 'lcard');
     c.dataset.id = String(ld.id);
@@ -3106,8 +3161,10 @@ body.chatopen { overflow: hidden; }
     var pc = el('span', 'badge ph');
     var mt = el('div', 'lmeta');                  // what the card knows: the ad, the calls, the WhatsApp texts, the code of the driver
     var chAd = el('span', 'badge soft'), chCalls = el('span', 'badge soft'), chWa = el('span', 'badge soft'), chCode = el('span', 'badge soft'), chAct = el('span', 'badge ph');
+    var chUser = el('span', 'badge soft');                 // v104: the code of the new user (AL0001) and a tick when the mail went
     chAd.setAttribute('data-raw', '1');                    // the name of the ad is data, it is not translated
-    [chAd, chCalls, chWa, chCode, chAct].forEach(function (x) { x.hidden = true; mt.appendChild(x); });
+    chUser.setAttribute('data-raw', '1');
+    [chAd, chCalls, chWa, chCode, chUser, chAct].forEach(function (x) { x.hidden = true; mt.appendChild(x); });
     top.appendChild(l1); top.appendChild(ph); top.appendChild(ms); top.appendChild(sm); top.appendChild(nx); top.appendChild(mt);
     c.appendChild(top);
     var pr = el('div', 'lpics'); pr.appendChild(pc); c.appendChild(pr);
@@ -3117,7 +3174,8 @@ body.chatopen { overflow: hidden; }
     var bwt = el('span', '', 'WhatsApp'); bw.appendChild(bwt);                            // v90: with the one chat on, this button is Chat and shows a dot when the driver wrote
     var bwd = el('span', 'cdot'); bwd.hidden = true; bw.appendChild(bwd);
     var ba = el('button', 'btn', 'Add driver'); ba.type = 'button';
-    bt.appendChild(bc); bt.appendChild(bw); bt.appendChild(ba);
+    var bn = el('button', 'btn', 'New user'); bn.type = 'button'; bn.hidden = true;      // v104: it shows only when the office set the mail address of the new users
+    bt.appendChild(bc); bt.appendChild(bw); bt.appendChild(ba); bt.appendChild(bn);
     c.appendChild(bt);
     var hb = el('button', 'link lhist', 'History'); hb.type = 'button';
     c.appendChild(hb);
@@ -3199,7 +3257,21 @@ body.chatopen { overflow: hidden; }
     res.appendChild(pf);
     c.appendChild(res);
     c.appendChild(chat);
-    c.r = { waT: bwt, dot: bwd, note: ta3, micStop: micStop, chAd: chAd, chCalls: chCalls, chWa: chWa, chCode: chCode, chAct: chAct, chat: chat, ta2: ta2, csend: csend, cer: cer, hist: hb, tl: tl, ms2: ms2, send: bsend, name: nm, badge: nw, time: tm, phone: ph, msg: ms, sum: sm, sumText: smt, next: nx, pics: pc, call: bc, wa: bw, add: ba, hint: hint, res: res, ta: ta, post: pp, dest: dest, err: er, btns: dbs.concat(pk).concat([bsend, tin, tclr, tfix]), lead: ld };
+    // v104: "New user". Three things that only she knows (the area, the cycle, the day of the Day Zero), the name as it should be written, and the documents of the card go with the mail.
+    var nu = el('div', 'msgstep chatbox nubox'); nu.hidden = true;
+    nu.appendChild(el('label', '', 'Driver name'));
+    var nuName = el('input'); nuName.type = 'text'; nuName.dir = 'auto'; nuName.maxLength = 80; nu.appendChild(nuName);
+    nu.appendChild(el('label', '', 'Area'));
+    var nuArea = el('input'); nuArea.type = 'text'; nuArea.dir = 'auto'; nuArea.maxLength = 60; nu.appendChild(nuArea);
+    nu.appendChild(el('label', '', 'Cycle'));
+    var nuCycle = el('select'); nu.appendChild(nuCycle);
+    nu.appendChild(el('label', '', 'Day Zero'));
+    var nuDay = el('input'); nuDay.type = 'date'; nuDay.dir = 'ltr'; nu.appendChild(nuDay);
+    var nuSend = el('button', 'btn fill', 'Send the data'); nuSend.type = 'button'; nu.appendChild(nuSend);
+    var nuCancel = el('button', 'btn', 'Cancel'); nuCancel.type = 'button'; nu.appendChild(nuCancel);
+    var nuErr = el('p', 'note err'); nu.appendChild(nuErr);
+    c.appendChild(nu);
+    c.r = { nu: bn, nubox: nu, nuName: nuName, nuArea: nuArea, nuCycle: nuCycle, nuDay: nuDay, nuSend: nuSend, nuErr: nuErr, chUser: chUser, waT: bwt, dot: bwd, note: ta3, micStop: micStop, chAd: chAd, chCalls: chCalls, chWa: chWa, chCode: chCode, chAct: chAct, chat: chat, ta2: ta2, csend: csend, cer: cer, hist: hb, tl: tl, ms2: ms2, send: bsend, name: nm, badge: nw, time: tm, phone: ph, msg: ms, sum: sm, sumText: smt, next: nx, pics: pc, call: bc, wa: bw, add: ba, hint: hint, res: res, ta: ta, post: pp, dest: dest, err: er, btns: dbs.concat(pk).concat([bsend, tin, tclr, tfix]), lead: ld };
     top.onclick = function () {
       var id = c.dataset.id;
       if (!isCalled(c)) { showHint(c, T('Call first, then write the result.')); return; }      // the result panel opens only after a real call
@@ -3238,6 +3310,44 @@ body.chatopen { overflow: hidden; }
       S.dial(cleanPhone(lead.phone));
     };
     ba.onclick = function () { addDriver(c.r.lead, c); };
+    // v104: the box of the new user. It opens filled with what the card knows (and with what she wrote before, when the mail is sent a second time).
+    bn.onclick = function () {
+      if (!nu.hidden) { nu.hidden = true; return; }
+      var ld = c.r.lead;
+      nuErr.textContent = '';
+      showHint(c, '');
+      nuName.value = String(ld.name || '');
+      nuArea.value = String(ld.area || '');
+      nuDay.value = String(ld.day0 || '');
+      fillCycles(nuCycle, String(ld.cycle || ''));
+      nu.hidden = false;
+      try { nuArea.focus(); } catch (e) { }
+    };
+    nuCancel.onclick = function () { nu.hidden = true; nuErr.textContent = ''; };
+    nuSend.onclick = function () {
+      var nm = nuName.value.replace(/\s+/g, ' ').trim();
+      var ar = nuArea.value.replace(/\s+/g, ' ').trim();
+      var cy = String(nuCycle.value || '');
+      var dy = String(nuDay.value || '');
+      nuErr.textContent = '';
+      if (nm.length < 3) { nuErr.textContent = T('Write the name of the driver.'); try { nuName.focus(); } catch (e) { } return; }
+      if (ar.length < 2) { nuErr.textContent = T('Write the area.'); try { nuArea.focus(); } catch (e) { } return; }
+      if (!cy) { nuErr.textContent = T('Choose the cycle.'); return; }
+      if (!dy) { nuErr.textContent = T('Choose the day of the Day Zero.'); return; }
+      nuSend.disabled = true;
+      nuSend.textContent = T('Sending...');
+      lapi({ action: 'newuser', pin: L.pin, id: c.dataset.id, name: nm, area: ar, cycle: cy, day0: dy }).then(function (j) {
+        nuSend.disabled = false;
+        nuSend.textContent = T('Send the data');
+        nu.hidden = true;
+        showHint(c, T('Sent to the office - {c}', { c: String(j.code || '') }));
+        leadsRefresh();
+      }).catch(function (err) {
+        nuSend.disabled = false;
+        nuSend.textContent = T('Send the data');
+        nuErr.textContent = TS(err.message);
+      });
+    };
     // where the card goes: the button is the tab. The ready WhatsApp text of that result is shown (she may change it).
     function statusOf(k) { return k === 'closed' ? (c.r.lead.tab === 'send' ? 'Not Sending' : 'Not Interested') : DEST.filter(function (d) { return d[0] === k; })[0][1]; }
     // v100: today + an hour that passed is refused (and the same hour in the evening is offered when it has not come yet)
@@ -3352,6 +3462,7 @@ body.chatopen { overflow: hidden; }
     r.chCalls.textContent = T('Calls {n}', { n: nc }); r.chCalls.hidden = !(nc > 0);
     r.chWa.textContent = T('WhatsApp {n}', { n: nw }); r.chWa.hidden = !(nw > 0);
     r.chCode.textContent = String(ld.code || ''); r.chCode.hidden = !ld.code;
+    r.chUser.textContent = String(ld.ucode || '') + (ld.ucode && ld.usent ? ' \u2713' : ''); r.chUser.hidden = !ld.ucode;      // v104: AL0001, with a tick when the mail of the office went
     r.chAct.textContent = ld.onb ? onbT(ld.onb) : (ld.active ? T('Active') : ''); r.chAct.hidden = !(ld.onb || ld.active);
     r.chAct.className = 'badge stc ' + onbC(ld.onb || 'Active No Show');      // v97: the chip has the color of the status
     var n = +ld.photos || 0;
@@ -3361,6 +3472,8 @@ body.chatopen { overflow: hidden; }
     c.classList.toggle('late', !!ld.late);
     c.classList.toggle('due', !!ld.due && (tab === 'send' || tab === 'later' || tab === 'noans'));
     r.add.hidden = tab === 'done' || tab === 'closed';
+    r.nu.hidden = !(L.newUser && tab !== 'closed');                            // v104: a card that is closed sends nobody
+    if (r.nu.hidden) r.nubox.hidden = true;
     r.call.hidden = false;
     r.wa.hidden = false;
     var un = L.waOn ? (+ld.unread || 0) : 0;                                   // v90: the driver wrote and she did not read it yet
