@@ -12,8 +12,12 @@
 :root {
   --bg: #f4f6f9; --card: #ffffff; --ink: #1d1b25; --muted: #6b7785; --line: #e2e7ee;
   --brand: #1f3a5f; --brand-dark: #16294a; --good: #1e8e5a; --bad: #c62828; --bad-bg: #ffe3e6; --hand-bg: #fff0b3;
+  --say-bg: #fff6e0; --say-line: #f0a020;                 /* v107: what the driver said, on the card */
+  --wa-paper: #efeae2; --wa-in: #ffffff; --wa-in-line: #ece5dd; --wa-out: #d9fdd3; --wa-out-line: #c5efbb; --wa-out-ink: #11271c;   /* v107: the chat */
 }
-:root[data-theme="dark"] { --bg: #10151c; --card: #19212b; --ink: #f1eff7; --muted: #93a1b1; --line: #2a3542; --bad-bg: #4a1e24; --hand-bg: #4d4310; --brand: #4a78b8; --brand-dark: #3a6299; }
+:root[data-theme="dark"] { --bg: #10151c; --card: #19212b; --ink: #f1eff7; --muted: #93a1b1; --line: #2a3542; --bad-bg: #4a1e24; --hand-bg: #4d4310; --brand: #4a78b8; --brand-dark: #3a6299;
+  --say-bg: #3a3012; --say-line: #d99a1f;
+  --wa-paper: #0b141a; --wa-in: #202c33; --wa-in-line: #2a3942; --wa-out: #005c4b; --wa-out-line: #046a57; --wa-out-ink: #e9f5ef; }
 :root[data-theme="dark"] header { background: #22324a; }
 :root[data-theme="dark"] .chip.good, :root[data-theme="dark"] .sum.ok, :root[data-theme="dark"] .badge.ph { background: #17382a; color: #7fe0b0; }
 :root[data-theme="dark"] #tabs button.on { color: #22324a; }
@@ -162,7 +166,10 @@ button { font: inherit; }
 .badge { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: var(--brand); color: #fff; white-space: nowrap; }
 .badge.ph { background: #d6f3e4; color: #0d6b41; }
 .lphone { font-size: 15px; margin-top: 2px; }
-.lmsg { font-size: 14px; color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* v107: the last message of the driver is the thing she reads first, so it is lifted out of the small grey print */
+.lmsg { font-size: 15px; font-weight: 600; color: var(--ink); margin-top: 7px; padding: 7px 10px; border-radius: 10px;
+        background: var(--say-bg); border-inline-start: 3px solid var(--say-line);
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .lpics { margin-top: 6px; }
 .lbtns { display: flex; gap: 8px; margin-top: 10px; }
 .lbtns .btn { flex: 1; }
@@ -346,15 +353,20 @@ body.chatopen { overflow: hidden; }
 .chwho small { display: inline-block; font-size: 12px; opacity: .8; direction: ltr; unicode-bidi: isolate; }
 .chadd { flex: none; min-height: 38px; padding: 0 12px; border-radius: 10px; border: 0; background: #fff; color: #1f3a5f; font-weight: 800; font-size: 13px; cursor: pointer; }
 .chwrap { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.chmsgs { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 12px 12px 8px; display: flex; flex-direction: column; gap: 5px; }
-.chday { align-self: center; font-size: 12px; font-weight: 700; color: var(--muted); background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 2px 12px; margin: 8px 0 4px; }
+/* v107: the paper behind the bubbles, like WhatsApp: the colour plus a very light pattern drawn in the page itself (no picture is downloaded) */
+.chmsgs { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 12px 12px 8px; display: flex; flex-direction: column; gap: 5px;
+          background-color: var(--wa-paper);
+          background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88' viewBox='0 0 88 88'%3E%3Cg fill='none' stroke='%23000' stroke-opacity='.045' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M12 16h10M12 20h6'/%3E%3Ccircle cx='66' cy='18' r='5'/%3E%3Cpath d='M20 54l5 5 9-11'/%3E%3Cpath d='M58 48h14v9l-4-3h-10z'/%3E%3Cpath d='M30 76h12M36 70v12'/%3E%3Cpath d='M74 72l-5 5-5-5 5-5z'/%3E%3C/g%3E%3C/svg%3E");
+          background-attachment: local; }
+:root[data-theme="dark"] .chmsgs { background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88' viewBox='0 0 88 88'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.05' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M12 16h10M12 20h6'/%3E%3Ccircle cx='66' cy='18' r='5'/%3E%3Cpath d='M20 54l5 5 9-11'/%3E%3Cpath d='M58 48h14v9l-4-3h-10z'/%3E%3Cpath d='M30 76h12M36 70v12'/%3E%3Cpath d='M74 72l-5 5-5-5 5-5z'/%3E%3C/g%3E%3C/svg%3E"); }
+.chday { align-self: center; font-size: 12px; font-weight: 700; color: var(--muted); background: var(--wa-in); border: 1px solid var(--wa-in-line); border-radius: 99px; padding: 3px 13px; margin: 8px 0 4px; box-shadow: 0 1px 1px rgba(0,0,0,.05); }
 .chempty { position: absolute; top: 50%; left: 24px; right: 24px; transform: translateY(-50%); text-align: center; color: var(--muted); font-weight: 600; margin: 0; pointer-events: none; }
 .chnew { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); background: var(--brand); color: #fff; border: 0; border-radius: 99px; padding: 8px 16px; font-weight: 800; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,.28); cursor: pointer; }
 :root[data-theme="dark"] .chnew { background: #4a78b8; }
 .bub { max-width: 84%; padding: 7px 10px 4px; border-radius: 14px; font-size: 15px; line-height: 1.45; word-break: break-word; overflow-wrap: anywhere; box-shadow: 0 1px 1px rgba(0,0,0,.06); }
-.bub.in { align-self: flex-start; background: var(--card); border: 1px solid var(--line); border-start-start-radius: 4px; }
-.bub.out { align-self: flex-end; background: #dcf3e6; border: 1px solid #bde2cd; color: #12301f; border-end-end-radius: 4px; }
-:root[data-theme="dark"] .bub.out { background: #1c4333; border-color: #27604a; color: #e6f6ee; }
+.bub.in { align-self: flex-start; background: var(--wa-in); border: 1px solid var(--wa-in-line); border-start-start-radius: 4px; }
+.bub.out { align-self: flex-end; background: var(--wa-out); border: 1px solid var(--wa-out-line); color: var(--wa-out-ink); border-end-end-radius: 4px; }
+:root[data-theme="dark"] .bub.in { color: #e9edef; }
 .bub.pend { opacity: .6; }
 .bub.failed { border-color: var(--bad); }
 .bwho { font-size: 11px; font-weight: 800; color: var(--brand); margin-bottom: 2px; }
@@ -420,6 +432,15 @@ body.chatopen { overflow: hidden; }
 .pkbar .link { align-self: center; }
 /* v100: four tabs in the header, the hour of a postponed call, the academy */
 #tabs button { font-size: 14px; padding: 0 4px; line-height: 1.2; }
+/* v106: the day of a postponed call is a date picker, in the same row as Today and Tomorrow */
+.seg input[type=date] { flex: 1; min-width: 0; min-height: 48px; font: inherit; font-weight: 600; color: var(--ink); background: var(--bg); border: 2px solid var(--line); border-radius: 10px; padding: 0 10px; text-align: center; }
+.seg input[type=date]:focus { outline: none; border-color: var(--brand); }
+.seg input[type=date].on { background: var(--brand); border-color: var(--brand); color: #fff; }
+/* v106: the X that closes the result panel */
+.lres { position: relative; }
+.lresx { position: absolute; inset-inline-end: 0; top: -4px; width: 40px; height: 40px; padding: 0; line-height: 1; font-size: 20px; font-weight: 700; color: var(--ink); background: transparent; border: 0; border-radius: 10px; cursor: pointer; opacity: .65; }
+.lresx:hover, .lresx:focus { opacity: 1; background: var(--bg); outline: none; }
+.lres .lab:first-of-type { padding-inline-end: 44px; }
 .pptime { margin: 12px 0 0; }
 .pptime label { margin: 0 0 6px; }
 .pprow { display: flex; gap: 8px; align-items: stretch; }
@@ -455,10 +476,10 @@ body.chatopen { overflow: hidden; }
 <body>
 <header>
   <div class="hrow">
-    <div><h1 class="office" id="office"></h1><div class="who"><span id="hello" hidden></span><span id="ver">v104</span></div></div>
+    <div><h1 class="office" id="office"></h1><div class="who"><span id="hello" hidden></span><span id="ver">v107</span></div></div>
     <div class="hbtns"><button type="button" class="hb" id="lang" aria-label="Language"></button><button type="button" class="hb" id="theme" aria-label="Day or night"></button><button type="button" class="hb" id="out" hidden>Sign out</button></div>
   </div>
-    <div id="tabs" hidden><button type="button" id="tabL" class="on">Leads</button><button type="button" id="tabD">New driver</button><button type="button" id="tabW">My wallet</button><button type="button" id="tabA">Academy</button></div>
+    <div id="tabs" hidden><button type="button" id="tabL" class="on">Leads</button><button type="button" id="tabW">My wallet</button><button type="button" id="tabA">Academy</button></div>
   <div id="steps"><i></i><i></i><i></i></div>
 </header>
 
@@ -618,7 +639,7 @@ body.chatopen { overflow: hidden; }
   <div class="chhd">
     <button class="chback" id="chback" type="button" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
     <div class="chwho"><b id="chname" data-raw="1"></b><small id="chphone" dir="ltr" data-raw="1"></small></div>
-    <button class="chadd" id="chadd" type="button">Add driver</button>
+    <button class="chadd" id="chadd" type="button">New user</button>
   </div>
   <div class="chwrap">
     <div class="chmsgs" id="chmsgs"></div>
@@ -702,7 +723,7 @@ body.chatopen { overflow: hidden; }
     document.title = 'TechFlex';
   }
   // v103: the header tells the version of the page and the version of the server (Intake.gs): at a glance the manager sees if both are new. A server of version 1.3 or older does not tell its version: "old".
-  var PAGE_VER = 'v104';
+  var PAGE_VER = 'v107';
   function showVer(info) {
     var v = $('ver');
     if (!v) return;
@@ -779,7 +800,8 @@ body.chatopen { overflow: hidden; }
     'Stop': '\u0648\u0642\u0651\u0641\u064a',
     'Voice is not available. Use the microphone of the keyboard.': '\u0627\u0644\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u0635\u0648\u062a\u064a \u0645\u0634 \u0634\u063a\u0627\u0644. \u0627\u0633\u062a\u062e\u062f\u0645\u064a \u0627\u0644\u0645\u0627\u064a\u0643 \u0627\u0644\u0644\u064a \u0641\u064a \u0627\u0644\u0643\u064a\u0628\u0648\u0631\u062f.',
     'Later': '\u0628\u0639\u062f\u064a\u0646',
-    'Registered drivers': '\u0627\u062a\u0633\u062c\u0651\u0644\u0648\u0627',
+    'You sent these drivers to the office. Your work with them is done.': '\u062f\u0648\u0644 \u0628\u0639\u062a\u064a\u0647\u0645 \u0644\u0644\u0645\u0643\u062a\u0628. \u0634\u063a\u0644\u0643 \u0645\u0639\u0627\u0647\u0645 \u062e\u0644\u0635.',
+    'Nobody here yet. A driver you send to the office with New user shows here.': '\u0645\u0641\u064a\u0634 \u062d\u062f \u0647\u0646\u0627 \u0644\u0633\u0647. \u0627\u0644\u0645\u0646\u062f\u0648\u0628 \u0627\u0644\u0644\u064a \u062a\u0628\u0639\u062a\u064a\u0647 \u0644\u0644\u0645\u0643\u062a\u0628 \u0628\u064a\u0648\u0632\u0631 \u062c\u062f\u064a\u062f \u0628\u064a\u0638\u0647\u0631 \u0647\u0646\u0627.',
     'Closed drivers': '\u0627\u062a\u0642\u0641\u0644\u0648\u0627',
     '{n} need a follow up now': '\u0645\u062d\u062a\u0627\u062c\u064a\u0646 \u0645\u062a\u0627\u0628\u0639\u0629 \u062f\u0644\u0648\u0642\u062a\u064a: {n}',
     'New, not called yet': '\u062c\u062f\u064a\u062f\u060c \u0644\u0633\u0647 \u0645\u0627 \u0627\u062a\u0643\u0644\u0645\u0634',
@@ -1089,7 +1111,9 @@ body.chatopen { overflow: hidden; }
     'Not Interested': '\u0645\u0634 \u0645\u0647\u062a\u0645',
     'Tomorrow': '\u0628\u0643\u0631\u0629',
     'In 2 days': '\u0628\u0639\u062f \u064a\u0648\u0645\u064a\u0646',
-    'Next week': '\u0627\u0644\u0623\u0633\u0628\u0648\u0639 \u0627\u0644\u062c\u0627\u064a',
+    'Another day': '\u064a\u0648\u0645 \u062a\u0627\u0646\u064a',
+    'Close': '\u0625\u0642\u0641\u0627\u0644',
+    'That day has passed.': '\u0627\u0644\u064a\u0648\u0645 \u062f\u0647 \u0639\u062f\u0651\u0649 \u062e\u0644\u0627\u0635.',
     'Call first, then write the result.': '\u0627\u062a\u0635\u0644\u064a \u0628\u0627\u0644\u0645\u0646\u062f\u0648\u0628 \u0627\u0644\u0623\u0648\u0644\u060c \u0648\u0628\u0639\u062f\u064a\u0646 \u0633\u062c\u0651\u0644\u064a \u0627\u0644\u0646\u062a\u064a\u062c\u0629.',
     'The call did not happen. Press Call again.': '\u0627\u0644\u0627\u062a\u0635\u0627\u0644 \u0645\u0627\u062a\u0645\u0651\u0634. \u0627\u0636\u063a\u0637\u064a \u00ab\u0627\u062a\u0635\u0627\u0644\u00bb \u062a\u0627\u0646\u064a.',
     'Saved \u2713': '\u062a\u0645 \u0627\u0644\u062d\u0641\u0638 \u2713',
@@ -2592,12 +2616,10 @@ body.chatopen { overflow: hidden; }
     $('tabL').className = TAB === 'leads' && !w && !a ? 'on' : '';
     $('tabW').className = w ? 'on' : '';
     $('tabA').className = a ? 'on' : '';
-    $('tabD').className = TAB === 'driver' ? 'on' : '';
   }
   $('tabL').onclick = function () { var was = L.pane; L.pane = ''; if (TAB !== 'leads') setTab('leads'); else if (was) { paintTabs(); leadsEnter(); } };
   $('tabW').onclick = function () { var was = L.pane; L.pane = 'wallet'; L.wantLead = ''; if (TAB !== 'leads') setTab('leads'); else if (was !== 'wallet') { paintTabs(); leadsEnter(); } };
   $('tabA').onclick = function () { var was = L.pane; L.pane = 'academy'; L.wantLead = ''; if (TAB !== 'leads') setTab('leads'); else if (was !== 'academy') { paintTabs(); leadsEnter(); } };      // v100: the academy
-  $('tabD').onclick = function () { if (TAB !== 'driver') setTab('driver'); };
 
   // ---- the wallet ----
   function money(n) { return T('{n} EGP', { n: String(Math.round(+n || 0)) }); }
@@ -2744,13 +2766,13 @@ body.chatopen { overflow: hidden; }
   // The server sends every tab with its cards, its total and how many of them need her now. She never has to think about a status:
   // a card sits in the tab of its state, and after a call she only writes what happened and says where the card goes.
   var TABS = ['new', 'send', 'later', 'noans', 'done', 'closed'];
-  var TILE = { 'new': ['New drivers', '#4a90e2'], send: ['Will send', '#f0a020'], later: ['Postponed drivers', '#9b72e6'], noans: ['No answer', '#e0674f'], done: ['Registered drivers', '#2fb36f'], closed: ['Closed drivers', '#8b95a5'] };
+  var TILE = { 'new': ['New drivers', '#4a90e2'], send: ['Will send', '#f0a020'], later: ['Postponed drivers', '#9b72e6'], noans: ['No answer', '#e0674f'], done: ['New user', '#2fb36f'], closed: ['Closed drivers', '#8b95a5'] };      // v107: the green tile is the drivers she sent to the office
   var HOW = {
     'new': 'New drivers. Call each one. After the call write what happened.',
     send: 'They promised to send their data. Remind them or call them and find out why not yet.',
     later: 'They asked for a call later. Call them at the time.',
     noans: 'They did not answer. Try again at the time (3 tries at most).',
-    done: 'These drivers are registered. Your work with them is done.',
+    done: 'You sent these drivers to the office. Your work with them is done.',
     closed: 'These drivers are closed. If one writes again, he comes back as a reply.'
   };
   var EMPTY = {                                           // what an empty tab says (it says what puts a card here)
@@ -2758,7 +2780,7 @@ body.chatopen { overflow: hidden; }
     send: 'No one is waiting for data. A driver who promises to send his data shows here.',
     later: 'No postponed calls. A driver who asks for a later call shows here.',
     noans: 'No unanswered calls. A driver who does not answer shows here.',
-    done: 'No registered drivers yet. A driver you add shows here.',
+    done: 'Nobody here yet. A driver you send to the office with New user shows here.',
     closed: 'No closed drivers.'
   };
   var DEST =[['send', 'Promised', 'Will send his data', '#f0a020'], ['later', 'Postponed', 'Postponed', '#9b72e6'], ['noans', 'No Answer', 'Did not answer', '#e0674f'], ['closed', '', 'Closed', '#8b95a5']];
@@ -2845,10 +2867,11 @@ body.chatopen { overflow: hidden; }
   }
   // ---- v100: the day and the hour of a postponed call, in the words of the girls ----
   function two(n) { return ('0' + n).slice(-2); }
-  var PP_DAYS = ['today', 'tomorrow', 'nextweek'];
+  var PP_DAYS = ['today', 'tomorrow'];      // v106: the third one is a date picker, not a word
   var PP_DAY_AR = { today: '\u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0647', tomorrow: '\u0628\u0643\u0631\u0629', nextweek: '\u0627\u0644\u0623\u0633\u0628\u0648\u0639 \u0627\u0644\u062c\u0627\u064a', '2days': '\u0628\u0639\u062f \u0628\u0643\u0631\u0629' };
   var PP_DAY_EN = { today: 'Today', tomorrow: 'Tomorrow', nextweek: 'Next week', '2days': 'In 2 days' };
   function ppDayLabel(v) { return (LANG === 'ar' ? PP_DAY_AR : PP_DAY_EN)[v] || ''; }
+  function ppIsDate(v) { return /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')); }      // v106: she picked a day of the calendar
   var WEEK_AR = ['\u0627\u0644\u0623\u062d\u062f', '\u0627\u0644\u0627\u062a\u0646\u064a\u0646', '\u0627\u0644\u062a\u0644\u0627\u062a', '\u0627\u0644\u0623\u0631\u0628\u0639', '\u0627\u0644\u062e\u0645\u064a\u0633', '\u0627\u0644\u062c\u0645\u0639\u0629', '\u0627\u0644\u0633\u0628\u062a'];
   // The hour as an Egyptian says it: the morning is 5 to 11, noon 12 to 2, the afternoon 3 to 5, sunset 6 to 7, the night 8 to 3 in the morning, and 4 is the dawn.
   function egPeriod(h) {
@@ -2895,13 +2918,15 @@ body.chatopen { overflow: hidden; }
   // The WhatsApp text of a postponed call: the day, and the hour when she gave one (she may change the text)
   function ppMessage(ld, postpone, tm) {
     var m = /^(\d{1,2}):(\d{2})$/.exec(String(tm || ''));
-    var tpl = '\u062a\u0645\u0627\u0645 \u064a\u0627 {name}\u060c \u0647\u0646\u0643\u0644\u0645\u0643 ' + (PP_DAY_AR[postpone] || PP_DAY_AR.tomorrow) + (m ? ' \u0627\u0644\u0633\u0627\u0639\u0629 ' + egTime(+m[1], +m[2]) : '') + '. \u0644\u0648 \u062d\u0627\u0628\u0628 \u062a\u063a\u064a\u0651\u0631 \u0627\u0644\u0645\u064a\u0639\u0627\u062f \u0627\u0628\u0639\u062a\u0644\u0646\u0627 \u0647\u0646\u0627.';
+    var word = ppIsDate(postpone) ? (ppWhen(postpone) || PP_DAY_AR.tomorrow) : (PP_DAY_AR[postpone] || PP_DAY_AR.tomorrow);      // v106: a day she picked is said as '\u0627\u0644\u0623\u062d\u062f 21/12'
+    var tpl = '\u062a\u0645\u0627\u0645 \u064a\u0627 {name}\u060c \u0647\u0646\u0643\u0644\u0645\u0643 ' + word + (m ? ' \u0627\u0644\u0633\u0627\u0639\u0629 ' + egTime(+m[1], +m[2]) : '') + '. \u0644\u0648 \u062d\u0627\u0628\u0628 \u062a\u063a\u064a\u0651\u0631 \u0627\u0644\u0645\u064a\u0639\u0627\u062f \u0627\u0628\u0639\u062a\u0644\u0646\u0627 \u0647\u0646\u0627.';
     return fillMsg(tpl, ld);
   }
   // Today and an hour that passed: the save is refused. When the same hour in the evening has not come yet, it is offered ('did you mean 9 at night?').
   function ppProblem(postpone, tm) {
     var m = /^(\d{1,2}):(\d{2})$/.exec(String(tm || ''));
-    if (postpone !== 'today' || !m) return null;
+    var isToday = postpone === 'today' || postpone === ymd(0);      // v106: she may pick today's date in the date picker
+    if (!isToday || !m) return null;
     var h = +m[1], mi = +m[2], d = new Date(), now = d.getHours() * 60 + d.getMinutes();
     if (h * 60 + mi > now) return null;
     if (h < 12 && (h + 12) * 60 + mi > now) return { alt: two(h + 12) + ':' + two(mi), altText: egTime(h + 12, mi) };
@@ -3173,9 +3198,8 @@ body.chatopen { overflow: hidden; }
     var bw = el('button', 'btn', ''); bw.type = 'button';
     var bwt = el('span', '', 'WhatsApp'); bw.appendChild(bwt);                            // v90: with the one chat on, this button is Chat and shows a dot when the driver wrote
     var bwd = el('span', 'cdot'); bwd.hidden = true; bw.appendChild(bwd);
-    var ba = el('button', 'btn', 'Add driver'); ba.type = 'button';
     var bn = el('button', 'btn', 'New user'); bn.type = 'button'; bn.hidden = true;      // v104: it shows only when the office set the mail address of the new users
-    bt.appendChild(bc); bt.appendChild(bw); bt.appendChild(ba); bt.appendChild(bn);
+    bt.appendChild(bc); bt.appendChild(bw); bt.appendChild(bn);      // v105: three buttons only (the office took the registration out of the app)
     c.appendChild(bt);
     var hb = el('button', 'link lhist', 'History'); hb.type = 'button';
     c.appendChild(hb);
@@ -3194,6 +3218,8 @@ body.chatopen { overflow: hidden; }
     var cer = el('p', 'note err'); chat.appendChild(cer);
     // after a call: what happened (needed), where the card goes, the WhatsApp message. Nothing is saved until the message was sent on WhatsApp.
     var res = el('div', 'lres'); res.hidden = true;
+    var rx = el('button', 'lresx', '\u2715'); rx.type = 'button'; rx.setAttribute('data-raw', '1'); rx.setAttribute('aria-label', T('Close')); rx.title = T('Close');      // v106: she opened the panel by mistake
+    res.appendChild(rx);
     var lab1 = el('div', 'lab'); lab1.appendChild(el('span', '', 'What happened in the call?')); lab1.appendChild(el('span', 'req', 'Required'));
     res.appendChild(lab1);
     var ta3 = el('textarea', ''); ta3.rows = 3; ta3.dir = 'auto'; ta3.maxLength = 1000; ta3.placeholder = T('What happened in the call? Speak or write.');
@@ -3232,6 +3258,9 @@ body.chatopen { overflow: hidden; }
     res.appendChild(dest);
     var pp = el('div', 'seg'); pp.hidden = true;
     var pk = PP_DAYS.map(function (x) { var b = el('button', '', ppDayLabel(x)); b.type = 'button'; b.dataset.v = x; b.setAttribute('data-raw', '1'); pp.appendChild(b); return b; });
+    var pdin = el('input'); pdin.type = 'date'; pdin.dir = 'ltr'; pdin.min = ymd(0);      // v106: any other day, from today on
+    pdin.setAttribute('aria-label', T('Another day'));
+    pp.appendChild(pdin);
     res.appendChild(pp);
     // v100: the hour of the call (optional): the time picker of the phone, and a button that clears it
     var tr = el('div', 'pptime'); tr.hidden = true;
@@ -3271,7 +3300,7 @@ body.chatopen { overflow: hidden; }
     var nuCancel = el('button', 'btn', 'Cancel'); nuCancel.type = 'button'; nu.appendChild(nuCancel);
     var nuErr = el('p', 'note err'); nu.appendChild(nuErr);
     c.appendChild(nu);
-    c.r = { nu: bn, nubox: nu, nuName: nuName, nuArea: nuArea, nuCycle: nuCycle, nuDay: nuDay, nuSend: nuSend, nuErr: nuErr, chUser: chUser, waT: bwt, dot: bwd, note: ta3, micStop: micStop, chAd: chAd, chCalls: chCalls, chWa: chWa, chCode: chCode, chAct: chAct, chat: chat, ta2: ta2, csend: csend, cer: cer, hist: hb, tl: tl, ms2: ms2, send: bsend, name: nm, badge: nw, time: tm, phone: ph, msg: ms, sum: sm, sumText: smt, next: nx, pics: pc, call: bc, wa: bw, add: ba, hint: hint, res: res, ta: ta, post: pp, dest: dest, err: er, btns: dbs.concat(pk).concat([bsend, tin, tclr, tfix]), lead: ld };
+    c.r = { nu: bn, nubox: nu, nuName: nuName, nuArea: nuArea, nuCycle: nuCycle, nuDay: nuDay, nuSend: nuSend, nuErr: nuErr, chUser: chUser, waT: bwt, dot: bwd, note: ta3, micStop: micStop, chAd: chAd, chCalls: chCalls, chWa: chWa, chCode: chCode, chAct: chAct, chat: chat, ta2: ta2, csend: csend, cer: cer, hist: hb, tl: tl, ms2: ms2, send: bsend, name: nm, badge: nw, time: tm, phone: ph, msg: ms, sum: sm, sumText: smt, next: nx, pics: pc, call: bc, wa: bw, hint: hint, res: res, ta: ta, post: pp, dest: dest, err: er, btns: dbs.concat(pk).concat([bsend, tin, tclr, tfix]), lead: ld };
     top.onclick = function () {
       var id = c.dataset.id;
       if (!isCalled(c)) { showHint(c, T('Call first, then write the result.')); return; }      // the result panel opens only after a real call
@@ -3309,7 +3338,6 @@ body.chatopen { overflow: hidden; }
       awayPing();
       S.dial(cleanPhone(lead.phone));
     };
-    ba.onclick = function () { addDriver(c.r.lead, c); };
     // v104: the box of the new user. It opens filled with what the card knows (and with what she wrote before, when the mail is sent a second time).
     bn.onclick = function () {
       if (!nu.hidden) { nu.hidden = true; return; }
@@ -3324,6 +3352,25 @@ body.chatopen { overflow: hidden; }
       try { nuArea.focus(); } catch (e) { }
     };
     nuCancel.onclick = function () { nu.hidden = true; nuErr.textContent = ''; };
+    // v107: the driver went to the office, so the card leaves this tab at once and is counted in the green one.
+    // The list from the server says the same a second later; this only saves her the wait.
+    function nuDone(code) {
+      var key = c.dataset.id, src = (c.r.lead || {}).tab, due = !!(c.r.lead || {}).due;
+      toast(T('Sent to the office - {c}', { c: String(code || '') }));
+      c.classList.add('gone');
+      setTimeout(function () {
+        if (c.parentNode) c.parentNode.removeChild(c);
+        delete L.cards[key];
+        delete L.open[key];
+        TABS.forEach(function (k) { L.tabs[k] = cardsOf(k).filter(function (x) { return String(x.id) !== key; }); });
+        if (src && L.counts[src] > 0) L.counts[src]--;
+        if (src && due && L.dueN[src] > 0) L.dueN[src]--;
+        if (L.counts.done !== undefined) L.counts.done++;
+        L.done += 1;
+        renderLeads();
+        leadsRefresh();
+      }, 350);
+    }
     nuSend.onclick = function () {
       var nm = nuName.value.replace(/\s+/g, ' ').trim();
       var ar = nuArea.value.replace(/\s+/g, ' ').trim();
@@ -3340,6 +3387,7 @@ body.chatopen { overflow: hidden; }
         nuSend.disabled = false;
         nuSend.textContent = T('Send the data');
         nu.hidden = true;
+        if (j.moved) { nuDone(j.code); return; }                 // v107: it went: the card goes to the green tile at once
         showHint(c, T('Sent to the office - {c}', { c: String(j.code || '') }));
         leadsRefresh();
       }).catch(function (err) {
@@ -3369,6 +3417,7 @@ body.chatopen { overflow: hidden; }
       pp.hidden = k !== 'later';
       tr.hidden = k !== 'later';
       pk.forEach(function (b) { b.classList.toggle('on', k === 'later' && b.dataset.v === c.pick.postpone); });
+      pdin.classList.toggle('on', k === 'later' && ppIsDate(c.pick.postpone));      // v106: the day she picked is the one that is lit
       var def = k === 'later' ? ppMessage(c.r.lead, c.pick.postpone, c.pick.ptime) : fillMsg((L.wa || {})[status], c.r.lead);
       if (!ta.value.trim() || ta.value === c.defText) { ta.value = def; }       // her own text is kept when she changes her mind about the destination
       c.defText = def;
@@ -3385,7 +3434,15 @@ body.chatopen { overflow: hidden; }
     tclr.onclick = function () { tin.value = ''; laterAgain(); };
     tfix.onclick = function () { if (c.fixAlt) { tin.value = c.fixAlt; laterAgain(); } };
     dbs.forEach(function (b) { b.onclick = function () { pick(b.dataset.k, b.dataset.k === 'later' ? ((c.pick && c.pick.postpone) || 'tomorrow') : ''); }; });
-    pk.forEach(function (b) { b.onclick = function () { pick('later', b.dataset.v); }; });
+    pk.forEach(function (b) { b.onclick = function () { pdin.value = ''; pick('later', b.dataset.v); }; });      // v106: Today or Tomorrow clears the day she picked
+    pdin.onchange = function () { if (pdin.value) pick('later', pdin.value); else pick('later', 'tomorrow'); };
+    pdin.oninput = pdin.onchange;
+    rx.onclick = function () {      // v106: nothing is saved and nothing is sent, the card goes back to the way it was
+      micStop();
+      L.open[c.dataset.id] = false;
+      applyOpen();
+      showHint(c, '');
+    };
     bsend.onclick = function () {
       var note = ta3.value.replace(/\s+/g, ' ').trim();
       r2().err.textContent = '';
@@ -3471,7 +3528,6 @@ body.chatopen { overflow: hidden; }
     c.classList.toggle('isnew', ld.status === 'Replied' || !!ld.isNew);
     c.classList.toggle('late', !!ld.late);
     c.classList.toggle('due', !!ld.due && (tab === 'send' || tab === 'later' || tab === 'noans'));
-    r.add.hidden = tab === 'done' || tab === 'closed';
     r.nu.hidden = !(L.newUser && tab !== 'closed');                            // v104: a card that is closed sends nobody
     if (r.nu.hidden) r.nubox.hidden = true;
     r.call.hidden = false;
@@ -4243,7 +4299,7 @@ body.chatopen { overflow: hidden; }
     var nmb = document.createElement('bdi'); nmb.textContent = String(lead.name || lead.phone || '');      // bdi: a Latin name does not push the line to the other side in an Arabic page
     $('chname').textContent = ''; $('chname').appendChild(nmb);
     $('chphone').textContent = String(lead.phone || '');
-    $('chadd').hidden = lead.tab === 'done' || lead.tab === 'closed';
+    $('chadd').hidden = !(L.newUser && lead.tab !== 'closed');      // v105: the same rule as the New user button on the card
     $('chtext').value = ''; chGrow();
     $('cherr').textContent = '';
     chBar();
@@ -4265,7 +4321,14 @@ body.chatopen { overflow: hidden; }
     if (L.pin && TAB === 'leads' && $('lwho').hidden) leadsRefresh();
   }
   $('chback').onclick = function () { layerClose(1); };
-  $('chadd').onclick = function () { if (CH.c) addDriver(CH.c.r.lead, CH.c); };
+  $('chadd').onclick = function () {      // v105: New user. The chat goes away and the box opens on the card, exactly as a tap on the card does.
+    var c = CH.c;
+    if (!c) return;
+    layerClose(1);
+    if (!c.r || !c.r.nu || c.r.nu.hidden) return;      // the office did not set the mail of the new users
+    if (c.r.nubox.hidden) c.r.nu.click();
+    try { c.scrollIntoView({ block: 'center' }); } catch (e) { }
+  };
   function chatReset() {                                    // she signed out
     LAY.length = 0;
     if (CH.on) chatClosed();
